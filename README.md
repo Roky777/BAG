@@ -8,6 +8,8 @@ From a checkout, `python3 scripts/start.py` prepares Pillow and the pinned Rigby
 
 ### Play & edit
 
+Choose **Edit rig & animation** when the working game contains its planned Rigby2D character. Drag a joint or enter its X, Y, and rotation. Edit the rest pose for the base placement, or choose a clip, scrub to a time, and save a keyframe. BAG exports the edit through Rigby2D, saves it in the authoring specification, and updates the working game. Return to **Play & edit** to try the change and rerun checks. Use the source editor for topology, weight painting, and other structural changes.
+
 Open **Play & edit** to try the current browser game. Use **Open file** to adjust simple JSON settings in a form, edit text or code, or replace an existing image or audio file with the same format. **Save & reload** shows the edited working build immediately. Reopen the file to undo the last dashboard edit while it still matches that revision. Each change is recorded in project activity and reopens the affected quality stages. During edits the tested package stays available separately in **Assets & Builds**. In projects with a build step, carry working `dist` edits back to their source before rebuilding.
 
 ## Open the control center

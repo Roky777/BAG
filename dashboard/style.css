@@ -113,7 +113,7 @@ pre{margin:0;background:#272137;color:#f4e9ff;padding:14px;border-radius:8px;ove
 #work-stage{background:#211a2d;color:#ded4ed}
 #work-stage iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#181223}
 #work-stage>.copy{padding:22px}
-#work-open[hidden]{display:none}
+#work-open[hidden],#work-rig[hidden]{display:none}
 .work-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .work-footer select{max-width:min(390px,65vw);padding:8px;border:1px solid var(--border);border-radius:7px;color:var(--ink);background:white}
 .form-field textarea.source-editor{min-height:320px;font:13px/1.5 ui-monospace,monospace;tab-size:2}

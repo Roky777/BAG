@@ -177,6 +177,7 @@ function workbench() {
   return `${heading("Play & edit", "Try the working game, make a small correction, and rerun the checks.")}
     <section class="card" id="workbench" data-project="${e(project)}">
       <div class="card-head"><h2>Working preview</h2><div class="actions">
+        <a class="button sm work-rig" id="work-rig" href="/rig-editor/?project=${e(encodeURIComponent(project))}" hidden>Edit rig &amp; animation</a>
         ${button("Reload preview", "work-reload", "", "sm")}
         <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
       </div></div>
@@ -200,6 +201,7 @@ async function loadWorkbench() {
   if (!root.isConnected || id !== project) return;
   const stage = root.querySelector("#work-stage");
   const link = root.querySelector("#work-open");
+  root.querySelector("#work-rig").hidden = !result.rigEditor;
   link.hidden = !result.playable;
   if (result.playable) {
     const frame = document.createElement("iframe");

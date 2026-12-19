@@ -198,10 +198,8 @@ def rigby_review_settings(spec, inspection, exported):
     return {"transitions": transitions, "contacts": contacts}
 
 
-def rigby_author(root,spec,scratch,log):
+def export_rigby(root,spec,scratch,log):
     from .production import load_spec
-    from .web import staging_server,chrome_report,movie_frames,motion_sheet
-    import math
     project=scratch/"character.rigby"
     if "rig" in spec or spec.get("version")==1 and "bones" in spec:
         rig=load_spec(root,spec["rig"]) if "rig" in spec else spec
@@ -233,6 +231,13 @@ def rigby_author(root,spec,scratch,log):
     rigby_call(log,"export",project,"--format","json","--out",site/"character.json")
     exported=json.loads((site/"character.json").read_text())
     require(exported.get("bones") and exported.get("animations"),"Author named action animations before exporting a game character.")
+    return project,site,validation,inspection,exported
+
+
+def rigby_author(root,spec,scratch,log):
+    from .web import staging_server,chrome_report,movie_frames,motion_sheet
+    import math
+    project,site,validation,inspection,exported=export_rigby(root,spec,scratch,log)
     review = rigby_review_settings(spec, inspection, exported)
     roundtrip=compare_rigby_export(project,site/"character.json",inspection,log)
     require(all(c["passed"] for c in roundtrip["checks"]),"Export changed evaluated poses or animation events. Inspect the tool log.")

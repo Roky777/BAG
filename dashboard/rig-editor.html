@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BAG · Rig editor</title>
+  <link rel="stylesheet" href="/rig-editor/edit.css">
+  <script type="module" src="/rig-editor/edit.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><a id="back" href="/#workbench">← Play &amp; edit</a><h1>Rig &amp; animation</h1></div>
+    <button type="button" id="fit" disabled>Fit character</button>
+  </header>
+  <p id="message" role="status">Loading the character…</p>
+  <div class="workspace" id="workspace" hidden>
+    <section aria-label="Character preview" class="viewport">
+      <div class="stage">
+        <canvas id="character" width="900" height="540" aria-label="Rendered character"></canvas>
+        <canvas id="bones" width="900" height="540" aria-label="Bone placement overlay"></canvas>
+      </div>
+      <div class="timeline">
+        <button type="button" id="play">Play</button>
+        <label for="time">Time</label><input id="time" type="range" step="0.001">
+        <output id="time-value" for="time">0.00 s</output>
+      </div>
+    </section>
+    <form id="pose">
+      <h2>Pose</h2>
+      <label>Clip<select id="clip"><option value="">Rest pose</option></select></label>
+      <label>Bone<select id="bone"></select></label>
+      <p id="coordinate-note"></p>
+      <div class="coordinates">
+        <label>X<input id="x" type="number" step="any" required></label>
+        <label>Y<input id="y" type="number" step="any" required></label>
+        <label>Rotation °<input id="rotation" type="number" step="any" required></label>
+      </div>
+      <label id="easing-field" hidden>Key easing
+        <select id="easing">
+          <option value="linear">Linear</option>
+          <option value="easeInOut">Ease in and out</option>
+          <option value="easeIn">Ease in</option>
+          <option value="easeOut">Ease out</option>
+          <option value="stepped">Hold until next key</option>
+        </select>
+      </label>
+      <p>Drag a joint to move it, or enter values for precise placement.</p>
+      <button type="submit" id="save" disabled>Save rest pose</button>
+      <button type="button" id="discard" disabled>Discard draft</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -104,14 +104,40 @@ class ControlCenter(HttpHandler):
             root = studio.project_path(query("project"))
             if query("file"):
                 return self.json(file_payload(root, query("file")))
-            return self.json({"files": available(root), "playable": "index.html" in files(root)})
+            from .rig_editor import metadata
+            try:
+                can_edit_rig = bool(metadata(root))
+            except (StudioError, OSError, ValueError):
+                can_edit_rig = False
+            return self.json({"files": available(root), "playable": "index.html" in files(root), "rigEditor": can_edit_rig})
+        if path == "/api/rig":
+            from .rig_editor import metadata
+            return self.json(metadata(studio.project_path(query("project"))))
+        if path.startswith("/rig-assets/"):
+            from .rig_editor import rig_asset
+            project, _, name = unquote(path).removeprefix("/rig-assets/").partition("/")
+            asset = rig_asset(studio.project_path(project), name)
+            return self.payload(asset.read_bytes(), mimetypes.guess_type(asset.name)[0] or "text/plain")
+        if path.startswith("/rig-editor/vendor/"):
+            from .animation_editors import rigby_location
+            name = PurePosixPath(unquote(path).removeprefix("/rig-editor/vendor/"))
+            source = rigby_location() / "src"
+            asset = (source / name).resolve()
+            if (name.suffix != ".js" or not name.parts or name.parts[0] not in {"core", "webgl"}
+                    or not asset.is_relative_to(source) or not asset.is_file()):
+                raise StudioError("Rig editor module not found.")
+            return self.payload(asset.read_bytes(), "text/javascript")
+        if path == "/rig-editor/runtime.mjs":
+            return self.payload((ROOT / "adapters/rigby/runtime.mjs").read_bytes(), "text/javascript")
         if path == "/api/events":
             return self.events(query("project"), query("after", "0"))
         if path == "/api/log":
             return self.live_log(query("project"), query("run"))
         if path.startswith("/artifact/"):
             return self.artifact(path.removeprefix("/artifact/"), query("download") == "1")
-        files = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css"}
+        files = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css",
+                 "/rig-editor/": "rig-editor.html", "/rig-editor/edit.mjs": "rig-editor.mjs",
+                 "/rig-editor/edit.css": "rig-editor.css"}
         if path in files:
             file = DASHBOARD / files[path]
             return self.payload(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "text/plain",
@@ -241,6 +267,9 @@ class ControlCenter(HttpHandler):
             content = (body["text"].encode("utf-8") if "text" in body else
                        base64.b64decode(body["content"], validate=True))
             return revise(studio, *values, content), 200
+        if path == "/api/rig":
+            from .rig_editor import edit
+            return edit(studio, body["project"], body), 200
         if path == "/api/upload":
             filename = Path(body["name"]).name
             content = base64.b64decode(body["content"], validate=True)
