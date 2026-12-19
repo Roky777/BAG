@@ -2,6 +2,10 @@
 
 Use the [50-game reference study](../research/POKI-50-ANIMATION-STUDY.md) to select motion examples relevant to the current GDD. Match the level of clarity and craft, with original art and gameplay.
 
+## Visual development before rigging
+
+Use [the character review tool](PRODUCTION-TOOLS.md#character-visual-development) to prepare a source-backed design review. Present early exploratory thumbnails and one selected design with turnaround, expression range, color and costume guidance, and action drawings. Check that the silhouette and facial acting read at game scale. Confirm the direction with the developer, then plan the animation breakdowns, art layers and rig. The Pip model and key-pose sheets demonstrate this workflow; the earlier courier rig is a technical demonstration.
+
 ## Asset and animation production
 
 | Motion family | Authoring approach | Review evidence |

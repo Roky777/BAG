@@ -20,6 +20,8 @@ def load(studio):
         studio.start_project(PROJECT, "Skyline Relay · Web", (WEB / "GDD.md").read_text())
     game = studio.project_path(PROJECT) / "source" / "game"
     shutil.copytree(WEB / "game", game, dirs_exist_ok=True)
+    shutil.copytree(WEB / "production", game.parent / "production", dirs_exist_ok=True)
+    shutil.copytree(ROOT / "character-development", game.parent / "character-development", dirs_exist_ok=True)
     studio.submit_artifact(PROJECT, "brief", "brief", WEB / "GDD.md")
     with tempfile.TemporaryDirectory() as scratch:
         package = Path(scratch) / "Courier rig source.zip"

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Character visual development</title><style>body{margin:0;background:#13202a}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style></head>
+<body><canvas width="960" height="540"></canvas>
+<script type="module">
+const plan=await (await fetch('./plan.json')).json(), image=new Image();
+image.src=plan.pose_sheet;await image.decode();
+const c=document.querySelector('canvas').getContext('2d');
+const columns=Math.min(plan.poses.length,6), rows=Math.ceil(plan.poses.length/columns), cell=900/columns;
+function draw(){
+ c.fillStyle='#15232c';c.fillRect(0,0,960,540);
+ c.fillStyle='#f5eddf';c.font='bold 27px system-ui';c.fillText(plan.name+' — visual development',30,42);
+ c.font='15px system-ui';c.fillText('Key poses at close-up and intended gameplay size',30,68);
+ const rowHeight=420/rows;
+ plan.poses.forEach((p,i)=>{
+  const x=30+(i%columns)*cell,y=90+Math.floor(i/columns)*rowHeight, [sx,sy,w,h]=p.rect;
+  const large=Math.min((cell-12)/w,(rowHeight*.49)/h);
+  const small=Math.min(plan.gameplay_height/plan.standing_reference_height,(cell-12)/w,(rowHeight*.29)/h);
+  c.fillStyle='#263b48';c.fillRect(x+2,y,cell-4,rowHeight*.55);
+  c.drawImage(image,sx,sy,w,h,x+(cell-w*large)/2,y+8,w*large,h*large);
+  c.fillStyle='#e7d9b9';c.fillRect(x+2,y+rowHeight*.60,cell-4,rowHeight*.29);
+  c.drawImage(image,sx,sy,w,h,x+(cell-w*small)/2,y+rowHeight*.60,w*small,h*small);
+  c.fillStyle='#f5eddf';c.font='bold 14px system-ui';c.fillText(p.name,x+6,y+rowHeight*.97);
+ });
+}
+draw();
+window.gameToolkit={ready:true,check:()=>({pose_count:plan.poses.length,gameplay_height:plan.gameplay_height})};
+</script></body></html>

@@ -35,6 +35,10 @@ The runner returns the game directory. Build a portable static entry there, make
 
 Projects, logs, revisions, and artifacts are in `.studio/` by default. Use `--home /path/to/workspace` before the subcommand to choose another location. The browser preview runs on a separate loopback origin, and the release task produces a ZIP for static hosting. Existing Godot projects can still be reopened through their original workflow. [Legacy Godot integration](workflows/GODOT.md)
 
+## Character visual development
+
+[Pip design exercise](examples/character-development/README.md) includes an original model sheet, six key action drawings and a structured character plan. The character review operation records the art and renders it at target game size before rigging. The Skyline Relay native rig is a technical demonstration of weighted meshes.
+
 ## Animation research and iteration
 
 [50 Poki game studies](research/POKI-50-ANIMATION-STUDY.md) and [animation production and review](workflows/ANIMATION-REVIEW.md) provide reference selection, motion authoring guidance and review criteria. Capture tasks create clips and half-second contact sheets.

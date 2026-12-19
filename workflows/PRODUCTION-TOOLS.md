@@ -4,12 +4,24 @@ The runner exposes the same operations through the terminal and MCP. Tool runs s
 
 ## Character pipeline
 
-1. Agree on silhouette, proportions, pose range, expression sheet, motion references and screen size with the developer.
+1. Write the character role, personality, silhouette, construction, proportions, costume, acting and action list. Draw exploratory thumbnails and construction studies before committing to the final shape. Create a consistent turnaround and expression sheet, then draw the important action poses. Use the character review tool and bring the rendered art and gameplay-scale evidence to the developer for design review before rigging.
 2. Generate or draw original art in consistent views. Separate head, eyes, mouth, torso, limbs, clothing and accessories where motion requires it. Preserve overlap around joints. Retain editable source and provenance.
 3. Author a project-relative rig JSON using the schema in the sample. Run the rig builder, review the alpha and deformation, then render clips. Iterate the art and mesh together.
 4. Integrate the exported runtime or adopt a compatible animation framework. Connect animation states to actual input, collisions, sounds, camera movement and effects. Use animation events for synchronized impact moments.
 5. Review gameplay in the packaged game. Compare motion at playing size and slow motion. Inspect anticipation, recognition of expression, contact, follow-through, control response, transitions and recovery. Review sound separately in live gameplay.
 6. Repeat external browser routes after changes. Ask the developer to judge actual gameplay and approve a specific build.
+
+## Character visual development
+
+The character_review operation checks a planned design and actual art rather than generating a rig. It verifies the model sheet, transparent key pose sheet, named source rectangles and contact anchors, then renders a close-up and intended game-scale review in Chrome. It saves the original sheets, preview PNG, report and editable plan ZIP. A valid report still needs artistic review. See [Pip's design exercise](../examples/character-development/README.md) for an example, with a model sheet, six action drawings and their source specification. Canvas source rectangles preserve the original artwork.
+
+In production, choose a drawing workflow per animation. Hand-drawn key poses and in-betweens help with substantial silhouette changes, foreshortening, complex expressions and impact smears. A skeletal rig is suitable for reusable idle, gaze, limb positioning and many transitions. For polished cutout animation retain separate eyes, lids, eyebrows, mouth shapes, hands, clothing and overlapping parts in artist-editable source. Review against the approved character sheet and motion brief, especially at normal play speed.
+
+```sh
+python3 studioctl.py produce skyline-relay-web character_review character-development/character-plan.json
+```
+
+Copy examples/character-development into the project source directory first. The tool needs Pillow, Node and Chrome.
 
 ## Native web rig
 
@@ -41,4 +53,4 @@ Harmony: application detection only. Plan a licensed editor integration for cuto
 
 ## AI client
 
-Call production_tool with project, operation and specification. The operation is build_rig, render_rig, browser_route, blender_export or spine_export. Use check_tools to learn installed capabilities, artifact_path to open evidence and project_status to inspect results. Do not interpret the tool's numerical checks as creative approval.
+Call production_tool with project, operation and specification. The operation is character_review, build_rig, render_rig, browser_route, blender_export or spine_export. Use check_tools to learn installed capabilities, artifact_path to open evidence and project_status to inspect results. Do not interpret the tool's numerical checks as creative approval.

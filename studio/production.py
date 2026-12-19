@@ -190,9 +190,9 @@ def spine_export(root, spec, scratch, log):
 def produce(studio, project, operation, specification):
     """Execute a versioned auxiliary tool without approving a production stage."""
     root=studio.project_path(project)/"source"
-    require(operation in {"build_rig","blender_export","spine_export","browser_route","render_rig"},"Unknown tool operation.")
+    require(operation in {"build_rig","blender_export","spine_export","browser_route","render_rig","character_review"},"Unknown tool operation.")
     spec=load_spec(root,specification)
-    task="rig" if operation in {"build_rig","blender_export","spine_export","render_rig"} else "playtest"
+    task="art" if operation=="character_review" else "rig" if operation in {"build_rig","blender_export","spine_export","render_rig"} else "playtest"
     run=uuid.uuid4().hex
     scratch=studio.project_path(project)/"runs"/run
     scratch.mkdir(parents=True)
@@ -204,7 +204,10 @@ def produce(studio, project, operation, specification):
         studio._event(db,project,task,run,"running",f"{operation} started.")
     outputs=[]
     try:
-        if operation=="build_rig":
+        if operation=="character_review":
+            from .character import character_review
+            outputs,details=character_review(root,spec,scratch,log)
+        elif operation=="build_rig":
             outputs,details=rig_bundle(root,spec,scratch)
         elif operation=="render_rig":
             outputs,details=render_rig(root,spec,scratch,log)

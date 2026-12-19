@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "name": "Pip",
+  "role": "A daring storm courier who climbs the relay tower to restore its beacon.",
+  "personality": "Mischievous and courageous, with fear visible when a grip fails and relief on landing.",
+  "construction": "Large pear shaped head, charcoal fur, ivory muzzle, large eyes, short athletic limbs, wide grounded boots, mint jacket, brown cap and maroon scarf. Preserve the cap badge, coat silhouette, tail tip and proportions across poses.",
+  "acting": "Look at the rail before reaching; anticipate through knees and gaze; grin at contact; flail in surprise; compress at landing and release into relief.",
+  "animation_method": "Hand-drawn key poses with breakdown and in-between drawings for changes of silhouette; layered rig for idle, eye gaze and blink; scarf and tail overlap. Pose sheet is an initial drawing pass.",
+  "model_sheet": "character-development/pip-model-sheet.png",
+  "pose_sheet": "character-development/pip-key-poses.png",
+  "gameplay_height": 80,
+  "standing_reference_height": 438,
+  "poses": [
+    {"name":"ready","rect":[0,0,512,512],"anchor":[315,468],"intent":"Confidence, weight balanced on boots"},
+    {"name":"anticipate","rect":[512,0,512,512],"anchor":[770,470],"intent":"Compress knees, eyes find rail"},
+    {"name":"reach","rect":[1024,0,512,512],"anchor":[1380,25],"intent":"Stretch and reach upward, leading hand"},
+    {"name":"contact","rect":[0,512,512,512],"anchor":[330,545],"intent":"Clench fist around rail, body suspended"},
+    {"name":"fall","rect":[512,512,512,512],"anchor":[765,800],"intent":"Eyes widen, limbs spread, scarf rises"},
+    {"name":"land","rect":[1024,512,512,512],"anchor":[1275,976],"intent":"Boots planted, knees absorb force, relieved smile"}
+  ]
+}
