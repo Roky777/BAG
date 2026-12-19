@@ -2,7 +2,7 @@ const content = document.querySelector("#content");
 const projectSelect = document.querySelector("#projects");
 const dialog = document.querySelector("#dialog");
 const notice = document.querySelector("#notice");
-const labels = {overview: "Overview", pipeline: "Pipeline", library: "Assets & Builds", review: "Reviews", tests: "Tests"};
+const labels = {overview: "Overview", workbench: "Play & edit", pipeline: "Pipeline", library: "Assets & Builds", review: "Reviews", tests: "Tests"};
 const statuses = {needs_input: "Needs input", needs_review: "Ready for review", changes_requested: "Changes requested",
   pending: "Pending", blocked: "Waiting", ready: "Ready", running: "Running", approved: "Approved", validated: "Validated",
   failed: "Failed", passed: "Passed", paused: "Paused"};
@@ -172,6 +172,98 @@ function tests() {
       ${run.details.launched?.length ? `<p class="copy">Native launch: ${e(run.details.launched.join(", "))}</p>` : ""}</div>`,
       button("Run details", "run", run.id, "sm"))).join("") : empty("Run a pose or gameplay task to collect evidence.")}`;
 }
+
+function workbench() {
+  return `${heading("Play & edit", "Try the working game, make a small correction, and rerun the checks.")}
+    <section class="card" id="workbench" data-project="${e(project)}">
+      <div class="card-head"><h2>Working preview</h2><div class="actions">
+        ${button("Reload preview", "work-reload", "", "sm")}
+        <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
+      </div></div>
+      <div id="work-stage"><p class="copy">Finding the working game…</p></div>
+      <div class="work-footer card-body">
+        <div class="actions"><select id="work-file" aria-label="Editable game file"></select>
+          ${button("Open file", "work-edit", "", "primary")}</div>
+        <div class="actions" id="work-checks"></div>
+      </div>
+    </section>`;
+}
+
+const workspaceURL = id => "/api/workspace?project=" + encodeURIComponent(id);
+const workingGame = id => `${previewOrigin}/work/${encodeURIComponent(id)}/index.html`;
+
+async function loadWorkbench() {
+  const root = content.querySelector("#workbench");
+  const id = project;
+  if (!root) return;
+  const result = await api(workspaceURL(id));
+  if (!root.isConnected || id !== project) return;
+  const stage = root.querySelector("#work-stage");
+  const link = root.querySelector("#work-open");
+  link.hidden = !result.playable;
+  if (result.playable) {
+    const frame = document.createElement("iframe");
+    frame.title = "Working game";
+    frame.sandbox = "allow-scripts allow-same-origin allow-pointer-lock";
+    frame.allowFullscreen = true;
+    frame.src = link.href = workingGame(id);
+    stage.replaceChildren(frame);
+  } else {
+    stage.innerHTML = empty("The preview will appear when the first browser build is ready.");
+  }
+  const picker = root.querySelector("#work-file");
+  const selected = picker.value;
+  picker.innerHTML = result.files.map(file => `<option value="${e(file.path)}">${e(file.path)}</option>`).join("");
+  if (result.files.some(file => file.path === selected)) picker.value = selected;
+  picker.disabled = !result.files.length;
+  root.querySelector('[data-action="work-edit"]').disabled = picker.disabled;
+}
+
+function workbenchChecks() {
+  const slot = content.querySelector("#work-checks");
+  if (!slot) return;
+  const candidate = ["playtest", "rig", "prototype"].map(id => data.tasks.find(task => task.id === id))
+    .find(task => task && !task.blocked_by.length && !task.missing.length);
+  const runnable = candidate && !isRunning() && !data.project.paused;
+  slot.innerHTML = (runnable ? button(candidate.id === "prototype" ? "Validate preview" : "Run checks", "execute", candidate.id) : "") +
+    link("Test results", "#tests") + link("Review versions", "#review");
+}
+
+async function openWorkingFile(path) {
+  const id = project;
+  const file = await api(workspaceURL(id) + "&file=" + encodeURIComponent(path));
+  if (id !== project) return;
+  const settings = simpleSettings(file);
+  const body = settings ? settings.map(([key, value], index) => field(key,
+    typeof value === "boolean"
+      ? `<select name="setting-${index}" data-key="${e(key)}" data-type="boolean">
+          <option value="true"${value ? " selected" : ""}>On</option>
+          <option value="false"${value ? "" : " selected"}>Off</option></select>`
+      : `<input name="setting-${index}" data-key="${e(key)}" data-type="${typeof value}"
+          ${typeof value === "number" ? 'type="number" step="any" required' : 'type="text"'}
+          value="${e(value)}">`)).join("")
+    : file.mode === "text"
+    ? field("Source", '<textarea name="text" class="source-editor" spellcheck="false"></textarea>')
+    : field("Replacement file", `<input type="file" name="replacement" accept="${e("." + path.split(".").at(-1))}">`);
+  openDialog(path, `<form data-form="work-edit" data-path="${e(path)}" data-digest="${e(file.digest)}">
+    ${body}<div class="actions"><button class="button primary" type="submit" value="save">Save &amp; reload</button>
+    ${file.can_undo ? '<button class="button" type="submit" value="undo">Undo last edit</button>' : ""}</div></form>`);
+  if (file.mode === "text" && !settings) dialog.querySelector("textarea").value = file.text;
+}
+
+function simpleSettings(file) {
+  if (!file.path.endsWith(".json")) return null;
+  try {
+    const object = JSON.parse(file.text);
+    if (!object || Array.isArray(object) || typeof object !== "object") return null;
+    const entries = Object.entries(object);
+    return entries.length && entries.every(([, value]) => ["boolean", "string", "number"].includes(typeof value)
+      && (typeof value !== "number" || Number.isFinite(value))) ? entries : null;
+  } catch {
+    return null;
+  }
+}
+
 function render() {
   document.querySelector("#breadcrumb").textContent = labels[view];
   for (const a of document.querySelectorAll("nav a")) {
@@ -188,7 +280,15 @@ function render() {
   } else {
     document.querySelector("#toolbar").innerHTML = button(data.project.paused ? "Resume runner" : "Pause runner", "pause", "", "quiet") +
       (view !== "overview" && view !== "library" ? openBuildAction() : button("Tools", "tools"));
-    content.innerHTML = {overview, pipeline, library, review: reviews, tests}[view]();
+    if (view === "workbench" && content.querySelector("#workbench")?.dataset.project === project) {
+      workbenchChecks();
+    } else {
+      content.innerHTML = {overview, workbench, pipeline, library, review: reviews, tests}[view]();
+      if (view === "workbench") {
+        workbenchChecks();
+        loadWorkbench().catch(error => flash(error.message, true));
+      }
+    }
   }
   content.setAttribute("aria-busy", "false");
 }
@@ -341,6 +441,8 @@ document.addEventListener("click", async event => {
     if (action === "new") createDialog();
     if (action === "close") dialog.close();
     if (action === "gdd") openDialog("Game design document", `<pre>${e(data.project.gdd)}</pre>`);
+    if (action === "work-reload") await loadWorkbench();
+    if (action === "work-edit") await openWorkingFile(content.querySelector("#work-file").value);
     if (action === "task") openTask(id);
     if (action === "run") openRun(id);
     if (action === "asset") openAsset(id);
@@ -410,6 +512,28 @@ document.addEventListener("submit", async event => {
       await refresh();
       openRun(result.run);
       flash(result.message, result.status === "failed");
+      break;
+    }
+    case "work-edit": {
+      const id = project;
+      const edit = {project: id, file: form.dataset.path, digest: form.dataset.digest};
+      const settings = Array.from(form.querySelectorAll("[data-key]"));
+      if (control?.value === "undo") edit.undo = true;
+      else if (settings.length) {
+        edit.text = JSON.stringify(Object.fromEntries(settings.map(({dataset, value, valueAsNumber}) =>
+          [dataset.key, dataset.type === "boolean" ? value === "true" : dataset.type === "number" ? valueAsNumber : value])), null, 2) + "\n";
+      }
+      else if (Object.hasOwn(fields, "text")) edit.text = fields.text;
+      else {
+        if (!fields.replacement?.size || fields.replacement.size > 15 * 1024 * 1024)
+          throw Error("Choose a replacement below 15 MB.");
+        edit.content = await readBodyFile(fields.replacement);
+      }
+      await api("/api/workspace", edit);
+      if (project !== id) break;
+      dialog.close();
+      await Promise.all([refresh(), loadWorkbench()]);
+      flash(edit.undo ? "Previous version restored. Rerun the affected checks." : "Edit saved. Rerun the affected checks.");
       break;
     }
     case "review": {

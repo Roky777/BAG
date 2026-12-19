@@ -58,9 +58,18 @@ class HttpHandler(BaseHTTPRequestHandler):
 
 
 class Preview(HttpHandler):
-    """Serve vetted export archives from a separate origin with no dashboard API."""
+    """Serve browser builds and working files from an origin with no dashboard API."""
     def get(self, url):
         parts = unquote(url.path).strip("/").split("/", 1)
+        if parts[0] == "work" and len(parts) == 2:
+            from .workspace import files
+            project, _, member = parts[1].partition("/")
+            root = self.server.studio.project_path(project)
+            path = files(root).get(member)
+            if path is None or not path.is_relative_to(root):
+                raise StudioError("Working preview file not found.")
+            mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+            return self.payload(path.read_bytes(), mime, headers={"Cache-Control": "no-store"})
         if len(parts) != 2 or not ID_PATTERN.fullmatch(parts[0]):
             raise StudioError("Preview not found.")
         artifact, path = self.server.studio.artifact(parts[0])
@@ -90,6 +99,12 @@ class ControlCenter(HttpHandler):
             return self.json({"token": self.server.token, "preview": self.server.preview, "projects": studio.projects()})
         if path == "/api/project":
             return self.json(studio.snapshot(query("project")))
+        if path == "/api/workspace":
+            from .workspace import available, file_payload, files
+            root = studio.project_path(query("project"))
+            if query("file"):
+                return self.json(file_payload(root, query("file")))
+            return self.json({"files": available(root), "playable": "index.html" in files(root)})
         if path == "/api/events":
             return self.events(query("project"), query("after", "0"))
         if path == "/api/log":
@@ -101,7 +116,8 @@ class ControlCenter(HttpHandler):
             file = DASHBOARD / files[path]
             return self.payload(file.read_bytes(), mimetypes.guess_type(file.name)[0] or "text/plain",
                                 headers={"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; "
-                                         "style-src 'self'; object-src 'none'; frame-ancestors 'none'"})
+                                         f"style-src 'self'; frame-src {self.server.preview}; "
+                                         "object-src 'none'; frame-ancestors 'none'"})
         self.json({"error": "Page not found."}, 404)
 
     def events(self, project, after):
@@ -217,6 +233,14 @@ class ControlCenter(HttpHandler):
             return studio.record_review(**body), 200
         if path == "/api/pause":
             return studio.set_pause(body["project"], body["paused"]), 200
+        if path == "/api/workspace":
+            from .workspace import revise
+            values = [body["project"], body["file"], body["digest"]]
+            if body.get("undo") is True:
+                return revise(studio, *values), 200
+            content = (body["text"].encode("utf-8") if "text" in body else
+                       base64.b64decode(body["content"], validate=True))
+            return revise(studio, *values, content), 200
         if path == "/api/upload":
             filename = Path(body["name"]).name
             content = base64.b64decode(body["content"], validate=True)

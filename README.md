@@ -2,6 +2,14 @@
 
 A local production tool for original JavaScript web games. The AI uses the command line or MCP to work through a GDD. The browser control center shows the same live tasks, playable previews, character clips, test evidence, and revision history.
 
+Give an AI with terminal access [the BAG repository](https://github.com/Roky777/BAG) and your GDD. Ask it to follow [AGENTS.md](AGENTS.md), prepare the workspace, and open your project in the control center. The agent runs the production tools and quality checks. You can play the latest work, decide whether it matches your brief, and request changes on the exact version.
+
+From a checkout, `python3 scripts/start.py` prepares Pillow and the pinned Rigby2D dependencies, then starts the control center. Git, Python, and Node.js with npm are needed for the automatic setup. Browser tests use an installed Chrome or Chromium, and capture tools use FFmpeg. The **Tools** view reports which optional editors are available. Licensed editors require their own activation.
+
+### Play & edit
+
+Open **Play & edit** to try the current browser game. Use **Open file** to adjust simple JSON settings in a form, edit text or code, or replace an existing image or audio file with the same format. **Save & reload** shows the edited working build immediately. Reopen the file to undo the last dashboard edit while it still matches that revision. Each change is recorded in project activity and reopens the affected quality stages. During edits the tested package stays available separately in **Assets & Builds**. In projects with a build step, carry working `dist` edits back to their source before rebuilding.
+
 ## Open the control center
 
 Requires Python 3.11+, Node.js 22+, Chrome or Chromium, and FFmpeg with ffprobe. A browser game can be plain JavaScript, Canvas 2D, or a framework compiled into static files. Set `CHROME_BIN` to select an installed Chrome or Chromium binary.

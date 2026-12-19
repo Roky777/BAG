@@ -3,7 +3,7 @@ import json
 import shutil
 import struct
 
-from .production import local_file, require, valid_rig, rig_bundle
+from .production import local_file, number, require, valid_rig, rig_bundle, vec
 from .runner import ROOT, StageError
 from .tools import capabilities, command, record
 
@@ -169,6 +169,35 @@ def compare_rigby_export(project,exported,inspection,log):
             "checks":[{"id":"roundtrip_pose_motion","passed":max_position<=.1 and max_rotation<=.2},
                       {"id":"roundtrip_attachments_events","passed":matched_slots}]}
 
+
+def rigby_review_settings(spec, inspection, exported):
+    """Resolve production review cases against the actual exported rig."""
+    review = spec.get("review", {})
+    require(isinstance(review, dict), "Rigby2D review must be an object.")
+    durations = {clip["name"]: clip["duration"] for clip in inspection["animations"]}
+    bones = {bone["name"] for bone in exported["bones"]}
+    transitions = review.get("transitions", [])
+    contacts = review.get("contacts", [])
+    require(isinstance(transitions, list) and isinstance(contacts, list),
+            "Rigby2D review transitions and contacts must be arrays.")
+    for item in transitions:
+        require(isinstance(item, dict), "Each Rigby2D transition must be an object.")
+        source, target, at, mix = (item.get(key) for key in ("from", "to", "at", "mix"))
+        require(isinstance(source, str) and source in durations
+                and isinstance(target, str) and target in durations
+                and number(at) and 0 <= at <= durations[source] and number(mix) and 0 < mix <= 5,
+                "Rigby2D transitions need exported clip names, a valid source time, and a mix of up to five seconds.")
+    for item in contacts:
+        require(isinstance(item, dict), "Each Rigby2D contact must be an object.")
+        clip, anchor, target, start, end, tolerance = (
+            item.get(key) for key in ("clip", "anchor", "target", "start", "end", "tolerance"))
+        require(isinstance(clip, str) and clip in durations and isinstance(anchor, str) and anchor in bones
+                and vec(target, 2) and number(start) and number(end) and 0 <= start <= end <= durations[clip]
+                and number(tolerance) and tolerance > 0,
+                "Rigby2D contacts need an exported clip and bone, a fixed target, a valid time range, and a positive tolerance.")
+    return {"transitions": transitions, "contacts": contacts}
+
+
 def rigby_author(root,spec,scratch,log):
     from .production import load_spec
     from .web import staging_server,chrome_report,movie_frames,motion_sheet
@@ -204,6 +233,7 @@ def rigby_author(root,spec,scratch,log):
     rigby_call(log,"export",project,"--format","json","--out",site/"character.json")
     exported=json.loads((site/"character.json").read_text())
     require(exported.get("bones") and exported.get("animations"),"Author named action animations before exporting a game character.")
+    review = rigby_review_settings(spec, inspection, exported)
     roundtrip=compare_rigby_export(project,site/"character.json",inspection,log)
     require(all(c["passed"] for c in roundtrip["checks"]),"Export changed evaluated poses or animation events. Inspect the tool log.")
     vendor=site/"vendor"
@@ -214,15 +244,22 @@ def rigby_author(root,spec,scratch,log):
     shutil.copyfile(tool/"src/webgl/renderer.js",vendor/"webgl/renderer.js")
     for filename in ("LICENSE-MIT","LICENSE-APACHE"):
         shutil.copyfile(tool/filename,vendor/filename)
-    for filename in ("index.html","runtime.mjs"):
+    for filename in ("index.html","runtime.mjs","mesh-review.mjs"):
         shutil.copyfile(ROOT/"adapters/rigby"/filename,site/filename)
+    review_path = record(site, "review.json", review)
     outputs=[("rigby_source","Editable character.rigby","asset",project)]
     with staging_server(site) as url:
-        checked=chrome_report(url,"poses",scratch,log)
+        checked=chrome_report(url+"?review","poses",scratch,log)
         outputs.append(("rigby_pose","Rigby2D browser pose.png","image",scratch/"poses.png"))
-        require(all(check["passed"] for check in checked["checks"]),"Rigby2D browser playback did not pass the rendered mesh and motion checks.")
+        report={"inspection":inspection,"validation":validation,**checked,"roundtrip":roundtrip,
+                "review_settings":review}
+        if not all(check["passed"] for check in checked["checks"]):
+            outputs.append(("rigby_report","Rigby2D authoring report.json","report",
+                            record(scratch,"rigby-report.json",report)))
+            raise StageError("Rigby2D browser playback failed. Review the pose and authoring report.",outputs,report)
         seconds=max(3,min(12,math.ceil(sum(a.get("duration",1) for a in inspection.get("animations",[])))))
         chrome_report(url,"character",scratch,log,seconds)
+    review_path.unlink()
     movie=movie_frames(scratch,"character",log)
     sheet=motion_sheet(scratch,"character",movie,log,seconds)
     outputs.extend([("rigby_motion","Rigby2D live animation.mp4","video",movie),("rigby_contact_sheet","Rigby2D motion review.jpg","image",sheet)])
@@ -231,8 +268,7 @@ def rigby_author(root,spec,scratch,log):
     with zipfile.ZipFile(package,"w",zipfile.ZIP_DEFLATED) as archive:
         for file in sorted(site.rglob("*")):
             if file.is_file(): archive.write(file,file.relative_to(site))
-    report={"inspection":inspection,"validation":validation,**checked,"roundtrip":roundtrip,
-            "evidence":"Actual Rigby2D editor CLI authored and exported the rig; its native WebGL runtime played the curves and blended skeletal poses."}
+    report["evidence"]="Rigby2D CLI authored and exported the rig. The WebGL runtime sampled the rig and played its curves."
     report["checks"].extend(roundtrip["checks"])
     outputs.extend([("rigby_runtime","Rigby2D web runtime and skeletal assets.zip","asset",package),
                     ("rigby_report","Rigby2D authoring report.json","report",record(scratch,"rigby-report.json",report))])

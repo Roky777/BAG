@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from studio.runner import Studio, StudioError, now
+from studio.animation_editors import rigby_review_settings
 from studio.pipeline import cinematic_fingerprint, design_fingerprint, game_fingerprint, route_fingerprint, selected_plan, verify_animation_integration
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,22 @@ class ProductionPipelineTests(unittest.TestCase):
 
     def write_plan(self):
         (self.source/"production/pipeline.json").write_text(json.dumps(self.plan))
+
+    def test_rigby_review_validates_contacts_and_transition_timing_against_export(self):
+        inspection = {"animations": [{"name": "Jump", "duration": 0.5}, {"name": "Grab", "duration": 0.7}]}
+        exported = {"bones": [{"name": "grip_socket"}]}
+        transition = {"from": "Jump", "to": "Grab", "at": 0.2, "mix": 0.1}
+        contact = {"clip": "Grab", "anchor": "grip_socket", "target": [16, 58],
+                   "start": 0.1, "end": 0.4, "tolerance": 1.5}
+        review = {"contacts": [contact], "transitions": [transition]}
+        self.assertEqual(rigby_review_settings({"review": review}, inspection, exported), review)
+        transition["at"] = 0.6
+        with self.assertRaisesRegex(StudioError, "valid source time"):
+            rigby_review_settings({"review": review}, inspection, exported)
+        transition["at"] = 0.2
+        contact["anchor"] = "missing_bone"
+        with self.assertRaisesRegex(StudioError, "exported clip and bone"):
+            rigby_review_settings({"review": review}, inspection, exported)
 
     def approved(self, task, **details):
         run="approved-"+task

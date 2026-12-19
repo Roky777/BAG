@@ -1,0 +1,14 @@
+# Start with the GDD
+
+When the user provides this repository and a GDD, take ownership of preparing the project. Read the GDD and the [game development guide](skills/game-development/SKILL.md). Use an existing BAG workspace when the user already has one. Otherwise run `python3 scripts/start.py` in a background process and open its printed control center. Prepare the dependencies and run the toolkit from the agent's terminal as needed. Keep the dashboard and CLI on the same workspace. The dashboard needs to run on a machine the user's browser can reach.
+
+Create the project with `studioctl.py new` or the equivalent MCP command. Turn the GDD into a testable first slice. Ask the user only about choices that could substantially change what they get. Keep their decisions with the brief. Give them a project link using `/?project=PROJECT_ID#workbench` on the control center address once a working preview exists.
+
+## Build and verify
+
+- Use `doctor` or `check_tools` to see which tools can actually run. Assign an output to each selected tool using the [tool handoff plan](workflows/FREE-ANIMATION-TOOLS.md). Choose a usable alternative when a tool cannot run. Record the tools that actually made each deliverable.
+- Use one small playable route to verify input, success, failure, and retry. For character work, also demonstrate the same action at game size and in close-up. Check joints, contacts, transitions, and animation in the actual level before sending a revision for review.
+- Read `next` or `next_task` to advance the production stages. Resolve failed checks and show the evidence for the revision. Present concrete creative decisions to the user, such as whether the story, controls, art, or feel matches their brief.
+- Use the same project files the dashboard edits. Check activity and current files when resuming after feedback. Preserve manual corrections, rerun affected checks, and create a fresh reviewable build before release.
+- Keep practical tuning values such as difficulty, speed and audio levels in a small game settings JSON read by the game. The dashboard can render flat settings as editable fields. When the game has a build step, carry edited `dist` values back into their source before rebuilding.
+- The dashboard can play the working build, edit text files, replace existing media, undo its most recent matching edit, and queue eligible checks. Use native authoring tools for layered art, skeletal animation, and complex scenes. Leave their editable source in the project so both the user and the agent can continue.

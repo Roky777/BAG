@@ -3,7 +3,13 @@
 <canvas width="960" height="540"></canvas><header>Rigby2D · live skeletal animation</header><footer><span id="clip"></span><span id="controls"></span></footer>
 <script type="module">
 import {loadCharacter} from "./runtime.mjs";
+import {Pose} from "./vendor/core/index.js";
+import {reviewContacts,reviewMeshDeformation} from "./mesh-review.mjs";
 const character=await loadCharacter(document.querySelector("canvas")),clips=character.skeleton.animations;
+const review=new URLSearchParams(location.search).has("review") ? await fetch("./review.json").then(response=>{
+ if(!response.ok)throw Error("Rigby2D review settings could not be loaded.");
+ return response.json();
+}) : {};
 const points=character.pose.quads(character.skeleton).flatMap(q=>q.positions);
 const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
 const camera={x:(bounds[0]+bounds[2])/2,y:(bounds[1]+bounds[3])/2,zoom:Math.min(600/(bounds[2]-bounds[0]),365/(bounds[3]-bounds[1]))};
@@ -28,8 +34,23 @@ function check(){
  character.play(clips[0].name,true,0);character.update(.1);
  character.play(clips.at(-1).name,true,.2);character.update(.1);
  const blend=character.pose.quads(character.skeleton).flatMap(q=>q.positions).every(p=>p.every(Number.isFinite));
- sample(clips[0].name,clips[0].duration*.5);
- return {checks:[{id:"webgl_draw",passed:draws>0},{id:"finite_mesh_motion",passed:finite&&motion>.001},...(clips.length>1?[{id:"crossfade",passed:blend}]:[])],motion,draws,clips:clips.map(c=>c.name)};
+ const mesh=reviewMeshDeformation(character,new Pose(character.skeleton),review.transitions);
+ const contacts=reviewContacts(character,review.contacts??[]);
+ const failure=mesh.failures[0]??contacts.find(result=>!result.passed);
+ if(failure?.to){
+  character.play(failure.clip,false,0);character.update(failure.at);
+  character.play(failure.to,false,failure.mix);character.update(failure.seconds);
+  label.textContent=`${failure.clip} → ${failure.to}  ${failure.seconds.toFixed(3)}s`;
+  character.draw(camera);
+ }else if(failure){
+  sample(failure.clip,failure.seconds);
+ }else{
+  sample(clips[0].name,clips[0].duration*.5);
+ }
+ const checks=[{id:"webgl_draw",passed:draws>0},{id:"finite_mesh_motion",passed:finite&&motion>.001},{id:"mesh_deformation",passed:mesh.passed}];
+ if(clips.length>1)checks.push({id:"crossfade",passed:blend});
+ if(contacts.length)checks.push({id:"authored_contacts",passed:contacts.every(result=>result.passed)});
+ return {checks,mesh_deformation:mesh,contacts,motion,draws,clips:clips.map(c=>c.name)};
 }
 let last=performance.now();
 function tick(now){if(automatic){character.update(Math.min(.05,(now-last)/1000));character.draw(camera);label.textContent=current;}last=now;requestAnimationFrame(tick);}

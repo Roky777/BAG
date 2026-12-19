@@ -24,7 +24,19 @@ The setup downloads Rigby2D's small CLI/core source checkout and runs npm ci. Th
 3. Use Rigby2D AutoRig to generate bones, meshes, weights and IK. Review identified parts, correct role and side errors, and clean up mesh topology and weights before animation. Retain the resulting .rigby work file.
 4. Author animation curves and events on the actual rig. Set hand and foot targets, anticipation and contact timing, brows, eyes and mouth shapes, secondary cloth and tail physics, overshoot and settling. Use the graph editor or MCP/CLI calls. Retain distinct named actions and edit the same character.
 5. Export a skeleton JSON and a texture atlas containing reusable **body-part textures**, not a sequence of complete character frames. The runtime evaluates bones, weighted meshes and motion curves live. Use animation state transitions, queues, crossfades and events to connect the character to gameplay.
-6. Run the actual Rigby2D export and runtime review. The toolkit compares evaluated source and exported poses at five times per clip, checks attachment order/events, and renders live WebGL playback and 30 FPS evidence. Inspect visual quality and correct problems before approving.
+6. Run the actual Rigby2D export and runtime review. The toolkit compares evaluated source and exported poses at five times per clip, checks attachment order and events, and looks for folded or collapsed triangles throughout the clips and specified crossfades. Check authored contact against independently set targets. Inspect the resulting pose and live playback before approving.
+
+## Divide the work between tools
+
+| Stage | Tool and work | Handoff |
+|---|---|---|
+| Visual development | Use ImageGen for lighting, palette and silhouette explorations. Resolve the selected character in Krita with a turnaround, expression poses, and full-body poses for the hardest actions. | One layered master with separate near and far parts, shared pivots, overlapping joints and replacement hand drawings. Review it at close-up and game size. |
+| Blocking and staging | Use Blender to check camera framing, prop scale, body reach and contact arcs when props or depth make them hard to judge in 2D. Use the blockout to set targets and camera framing for the browser level. | Camera, prop dimensions, and reference poses for the rig and game. |
+| Real-time rig and acting | Use Rigby2D or a licensed Spine editor as the source of the live rig. Author mesh weights, corrective poses, hand shapes, face and secondary motion in that editor. | One editable rig, part textures, named state transitions and events. Preserve the art registration and hand targets. |
+| Drawn effects and scenes | Use OpenToonz for hand-drawn impact accents, smears or story scenes. Use Synfig for vector motion such as repeating environment effects or graphic transitions. Use Harmony for drawn sequences when an activated editor is available. | Timing and compositing references, or separate game effects and cutscene exports. Keep the playable character skeletal. |
+| Game integration and review | Play the exported rig in the JavaScript game. Use Chrome to reproduce real input, inspect the exact frame on failures, and review the sequence at both normal camera scale and in close-up. Use FFmpeg for timing review when a motion capture helps. | Tested route and review notes on the exact build, with a correction and retest for every failed contact or transition. |
+
+Before starting, run `doctor` and assign a named deliverable to each tool used on the game. Keep a single source of truth for the character skeleton so the game remains editable. For a platformer, first prove one chain such as takeoff → reach → grip → release → landing. Use the approved chain to set the bar for the rest of the movement set.
 
 ## AI operations
 
@@ -45,6 +57,21 @@ Use the toolkit's `rigby_author` operation with a JSON specification under proje
 ```
 
 The source can be a PSD with named layers, an existing .rigby file or a compatible skeleton export with its referenced textures. The rig property alternatively points to the toolkit's native weighted rig JSON; the adapter converts it to a genuine editable Rigby2D project. The animation plan selects method `rigby` and points to the specification. Set `animation.integration` to the directory inside the packaged game that contains the exported skeleton, atlas and part textures (for example characters/hero). Run the auxiliary authoring tool first, import the bundle into the game, and use the actual animation state in gameplay. The production animation stage reruns authoring and verifies the exact exported assets against the packaged game. The tool runs the CLI AutoRig or conversion, applies atomic edits, validates, exports, tests in Chrome and preserves both work file and browser bundle.
+
+Add a `review` object to the authoring specification to exercise the project's hard transitions and contact windows. Replace the example names and values with those from the rig and action design.
+
+```json
+{
+  "transitions": [
+    {"from":"Jump","to":"Grab","at":0.18,"mix":0.1}
+  ],
+  "contacts": [
+    {"clip":"Grab","anchor":"grip_socket","target":[16,58],"start":0.1,"end":0.4,"tolerance":1.5}
+  ]
+}
+```
+
+Times are in seconds. Contact targets and tolerances are in rig world units. Set the target from the staged prop or blocking reference before measuring the bone. During in-game review, measure against the actual prop or floor before any corrective root snap, then observe whether the character maintains contact through motion. The authoring check uses fixed targets for controlled rehearsal. The playable route supplies evidence for moving props, collision, input timing and recovery. The authoring report preserves failing clip names, times and attachments or contact distances, and the browser pose artifact shows an affected frame.
 
 The full Rigby2D MCP server is available as a second AI service. Configure your client with the actual checkout and a project source folder:
 
