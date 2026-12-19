@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from studio.runner import Studio, StudioError, now
-from studio.pipeline import design_fingerprint, game_fingerprint, route_fingerprint, selected_plan, verify_animation_integration
+from studio.pipeline import cinematic_fingerprint, design_fingerprint, game_fingerprint, route_fingerprint, selected_plan, verify_animation_integration
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -101,6 +101,21 @@ class ProductionPipelineTests(unittest.TestCase):
         self.assertTrue(all(c["passed"] for c in verify_animation_integration(self.game,motion,work)))
         (destination/"character.json").write_bytes(b"stale fixture")
         self.assertTrue(any(not c["passed"] for c in verify_animation_integration(self.game,motion,work)))
+
+    def test_cinematic_source_change_requires_capture_review(self):
+        scene=self.source/"intro.sif"
+        scene.write_text("<canvas/>")
+        spec=self.source/"production/intro.json"
+        spec.write_text(json.dumps({"source":"intro.sif","fps":24,"frames":[1,2]}))
+        self.plan["cinematics"]=[{"name":"intro","editor":"synfig","source":"production/intro.json",
+                                  "integration":"video/intro.mp4"}]
+        self.write_plan()
+        self.approved("character_design",design_fingerprint=design_fingerprint(self.source))
+        self.approved("capture",game_fingerprint=game_fingerprint(self.game),
+                      cinematic_fingerprint=cinematic_fingerprint(self.source))
+        scene.write_text("<canvas><name>Revised</name></canvas>")
+        with self.assertRaisesRegex(StudioError,"cinematic sources changed"):
+            self.studio.run_task("pipeline","playtest")
 
     def test_legacy_reference_workflow_kept(self):
         self.studio.start_project("legacy", "Legacy", "Original demo.", "web-2d")

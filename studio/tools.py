@@ -68,6 +68,15 @@ def capabilities():
             pass
     results["rigby2d"]={"available":bool(rigby_version),"path":str(rigby) if rigby_version else None,
                        "version":rigby_version,"message":"Open-source skeletal editor, CLI, MCP and WebGL runtime." if rigby_version else "Install the pinned open-source Rigby2D source."}
+    for name, cli, candidates in (
+        ("synfig", "synfig", ["/Applications/SynfigStudio.app/Contents/Resources/bin/synfig",
+                                 "/Applications/Synfig Studio.app/Contents/Resources/bin/synfig"]),
+        ("opentoonz", "tcomposer", ["/Applications/OpenToonz.app/Contents/MacOS/tcomposer",
+                                      "/Applications/OpenToonz/OpenToonz.app/Contents/MacOS/tcomposer"])):
+        path=os.getenv(name.upper()+"_BIN") or shutil.which(cli) or next((p for p in candidates if Path(p).is_file()), None)
+        available=bool(path and Path(path).is_file())
+        results[name]={"available":available,"path":path if available else None,"version":None,
+                       "message":"Renderer executable detected; validate by rendering an authored scene." if available else "Install the free editor and configure "+name.upper()+"_BIN."}
     results["native_rig"] = {"available":importlib.util.find_spec("PIL") is not None,"path":None,"version":None,"message":"Weighted PNG meshes, browser animation and validation."}
     results["imagegen"] = {"available": None, "path": None, "version": None,
                            "message": "Provided by the AI host. Import original art if the host has no image tool."}
@@ -147,14 +156,14 @@ def validate_handoff(source, name, requirements, role):
                 raise StudioError("The image is unreadable or smaller than 32 × 32 pixels.")
 
 
-def command(args, log, cwd=None, timeout=180):
+def command(args, log, cwd=None, timeout=180, env=None):
     previous_size = log.stat().st_size if log.exists() else 0
     with log.open("a", encoding="utf-8") as transcript:
         transcript.write("$ " + subprocess.list2cmdline([str(value) for value in args]) + "\n")
         transcript.flush()
         try:
             result = subprocess.run(args, cwd=cwd, stdout=transcript, stderr=subprocess.STDOUT,
-                                    timeout=timeout, text=True, check=False)
+                                    timeout=timeout, text=True, check=False, env=env)
         except subprocess.TimeoutExpired as exc:
             raise StudioError(f"{Path(args[0]).name} took longer than {timeout} seconds. Check the task log.") from exc
         except OSError as exc:

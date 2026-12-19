@@ -14,7 +14,7 @@ The developer supplies a GDD and the AI resolves important decisions before auth
 | Art | Validate source archive and asset provenance | Consistent, editable original artwork and fit |
 | Animation | Run the selected Rigby2D, native, Blender or Spine adapter, or submit custom non-character motion source. Run game-specific pose checks in Chrome | Contact, expressions, acting, transition and game integration |
 | Audio | FFprobe reads the audio. FFmpeg measures its signal | Hear the intended mix and timing against actual game events |
-| Capture | Chrome renders gameplay and character clips. FFmpeg produces 30-fps movies and contact sheets | Review whole-game motion, camera, staging, input feel and sound in live play |
+| Capture | Chrome renders gameplay and character clips. FFmpeg produces 30-fps movies and contact sheets. Planned OpenToonz or Synfig scenes are rendered and checked against the game package | Review whole-game motion, camera, staging, input feel and sound in live play |
 | Playtest | Independent Chrome routes send real input and make browser assertions | Review the observed results and the declared coverage |
 | Release | Package and launch the reviewed build in Chrome. Check package size and local readiness budget | Release evidence and portable ZIP |
 
@@ -42,3 +42,5 @@ Use the native, Blender or Spine specification formats in [production tools](PRO
 Independent routes declare launch, core_action, success, failure and retry coverage. Persistence is required when the game saves progress. Use `reload` and `assert_storage` or a saved-state UI assertion to test it. Routes can have an optional viewport with width, height and mobile, and assertions can specify timeout_ms for asynchronous results. Canvas games can use coordinate-based click, pointer_down and pointer_up in addition to keyboard input. The route report preserves observed values, expected values and screenshots. Coverage labels alone are insufficient to prove the gameplay path, so review actual steps and evidence.
 
 Budgets refer to uncompressed bytes in the release package and observed readiness time in local Chrome. They are local smoke checks. Real hardware, frame pacing, network, accessibility and product quality need additional testing. Review failures and improve the affected output, then rerun the same tool and route. Do not substitute a self-reported simulation for the independent input route.
+
+For projects with cutscenes, see the [OpenToonz and Synfig workflow](CINEMATICS.md).

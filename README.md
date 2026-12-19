@@ -39,6 +39,10 @@ Projects, logs, revisions, and artifacts are in `.studio/` by default. Use `--ho
 
 Install the pinned Rigby2D CLI, AutoRig, AI MCP server and browser runtime dependencies with `python3 scripts/setup_rigby.py`. Blender LTS is the free 3D/2.5D authoring option. See [free animation toolchain](workflows/FREE-ANIMATION-TOOLS.md) for actual rigging, editable source, authored animation, and live-game export.
 
+## 2D cinematics
+
+Render editable OpenToonz and Synfig scenes with the [cinematic workflow](workflows/CINEMATICS.md).
+
 ## Character visual development
 
 [Pip design exercise](examples/character-development/README.md) includes an original model sheet, six key action drawings and a structured character plan. The character review operation records the art and renders it at target game size before rigging. The Skyline Relay native rig is a technical demonstration of weighted meshes.

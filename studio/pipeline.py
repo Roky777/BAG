@@ -53,6 +53,18 @@ def selected_plan(source):
     require(spec.get("persistence") in {"required","not_applicable"},"State whether persistence applies.")
     if spec["persistence"]=="required":
         require("persistence" in coverage,"Plan a persistence route.")
+    cinematics=spec.get("cinematics",[])
+    require(isinstance(cinematics,list) and len(cinematics)<=20,"Plan up to 20 authored cinematic sequences.")
+    for scene in cinematics:
+        require(isinstance(scene,dict) and ident(scene.get("name")) and scene.get("editor") in {"synfig","opentoonz"},
+                "Each cinematic needs a unique name and a supported editor.")
+        require(isinstance(scene.get("source"),str) and bool(scene["source"].strip()),"Name the cinematic specification.")
+        target=scene.get("integration")
+        require(isinstance(target,str) and bool(target.strip()),"Name the cinematic's packaged MP4 path.")
+        path=PurePosixPath(target)
+        require(path.suffix==".mp4" and not path.is_absolute() and ".." not in path.parts and "\\" not in target,
+                "Cinematic integration must be a relative MP4 path in the game.")
+    require(len({scene["name"] for scene in cinematics})==len(cinematics),"Cinematic names must be unique.")
     return spec
 
 
@@ -77,6 +89,21 @@ def route_fingerprint(source):
     plan=selected_plan(source)
     data={"persistence":plan["persistence"],"routes":plan["routes"],
           "files":[read_digest(local_file(source,route["source"],{".json"})) for route in plan["routes"]]}
+    return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
+
+
+def cinematic_fingerprint(source):
+    from .cinematics import scene_spec
+    from .production import load_spec, local_file
+    from .runner import read_digest
+    source=source.resolve()
+    plan=selected_plan(source)
+    data=[]
+    for scene in plan.get("cinematics",[]):
+        spec=load_spec(source,scene["source"])
+        _,_,_,files,_=scene_spec(source,spec,scene["editor"])
+        data.append({"plan":scene,"spec":read_digest(local_file(source,scene["source"])),
+                     "resources":[(p.relative_to(source).as_posix(),read_digest(p)) for p in files]})
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
 
 
@@ -164,6 +191,36 @@ def execute_pipeline(kind, root, scratch, log):
         if report.get("integration_checks"):
             detail["checks"].extend(report["integration_checks"])
         return outputs+game_outputs,report|detail
+    if kind=="production_capture":
+        from .cinematics import render_cinematic
+        from .web import game_files
+        from .runner import read_digest
+        report["cinematic_fingerprint"]=cinematic_fingerprint(source)
+        package={relative.as_posix():path for path,relative in game_files(game)}
+        scenes=[]
+        renders=scratch/"cinematic-renders"
+        renders.mkdir()
+        for scene in plan.get("cinematics",[]):
+            work=renders/scene["name"]
+            work.mkdir()
+            try:
+                files,detail=render_cinematic(source,load_spec(source,scene["source"]),work,log,scene["editor"])
+            except StageError as exc:
+                raise StageError(str(exc),outputs+exc.outputs,report|exc.report) from exc
+            outputs.extend((role,scene["name"]+" — "+name,kind,path) for role,name,kind,path in files)
+            actual=package.get(scene["integration"])
+            if not actual or read_digest(actual)!=detail["video_sha256"]:
+                raise StageError("Import the verified cinematic MP4 into the planned game path and rerun capture.",outputs,
+                                 report|{"cinematic":scene["name"],"integration":scene["integration"]})
+            scenes.append({"name":scene["name"],"integration":scene["integration"],**detail})
+        report["cinematics"]=scenes
+        work=scratch/"game-review"
+        work.mkdir()
+        try:
+            files,detail=execute_web("web_capture",game,work,log)
+        except StageError as exc:
+            raise StageError(str(exc),outputs+exc.outputs,report|exc.report) from exc
+        return outputs+files,report|detail
     if kind=="production_playtest":
         report["route_fingerprint"]=route_fingerprint(source)
         results=[]

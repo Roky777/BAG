@@ -15,6 +15,7 @@
     "integration": "characters/hero",
     "checks": ["weighted_mesh", "reach", "recovery"]
   },
+  "cinematics": [],
   "persistence": "not_applicable",
   "routes": [
     {

@@ -121,13 +121,13 @@
       "id": "capture",
       "title": "Review animation and the game together",
       "stage": "Production",
-      "kind": "web_capture",
+      "kind": "production_capture",
       "dependencies": [
         "rig",
         "audio"
       ],
       "review": true,
-      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant motion references from the 50-game study. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
+      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant motion references from the 50-game study. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
     },
     {
       "id": "playtest",

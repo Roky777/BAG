@@ -63,8 +63,7 @@ python3 studioctl.py produce skyline-relay-web blender_author production/courier
 
 ## Other free choices
 
-- [OpenToonz](https://opentoonz.readthedocs.io/en/latest/create_animations_using_plastic_tool.html) supports cutout and deformable mesh animation. It is a strong film and cinematic option, but a tested live game-runtime bridge is still needed.
-- [Synfig Studio](https://www.synfig.org/) provides vector tweening, bones and skeleton distortion. It is a useful free tool for 2D cinematics, with a separate export/integration workflow for live browser games.
+- BAG can render OpenToonz cartoon scenes and Synfig vector animation into browser cutscenes. See the [cinematic workflow](CINEMATICS.md).
 - [OpenBone](https://openbone.io/) is another open-source Spine-style editor and runtime candidate. Its own site documents weighted meshes, IK and AI-oriented tooling. It has not been installed or locally verified in this toolkit.
 - Spine requires a license to save and export. Its [trial](https://esotericsoftware.com/spine-download) excludes production exports. Harmony requires an activated license or limited trial. Its [raw game data](https://docs.toonboom.com/help/harmony-24/premium/gaming/about-gaming-book.html) can be integrated in a custom engine, but its Unity path is not a ready-made JavaScript runtime.
 

@@ -33,7 +33,7 @@ def parser():
     run.add_argument("--retry", action="store_true")
     production = commands.add_parser("produce", help="Run a reusable production adapter.")
     production.add_argument("project")
-    production.add_argument("operation", choices=["character_review","build_rig","render_rig","rigby_author","blender_author","blender_export","spine_export","browser_route"])
+    production.add_argument("operation", choices=["character_review","build_rig","render_rig","rigby_author","synfig_render","opentoonz_render","blender_author","blender_export","spine_export","browser_route"])
     production.add_argument("specification")
     review = commands.add_parser("review", help="Record a decision about a specific run.")
     review.add_argument("project")

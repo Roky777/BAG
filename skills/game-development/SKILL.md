@@ -16,3 +16,5 @@ Use the existing project state through the toolkit's MCP tools or `studioctl.py`
 Use the [production tool instructions](../../workflows/PRODUCTION-TOOLS.md) for actual weighted character rig export, browser motion rendering and independent input routes. Use [Rigby2D](../../workflows/FREE-ANIMATION-TOOLS.md) for real-time 2D characters with editable rigs, IK and actual animation curves. Use Blender for 3D or 2.5D. Pose sheets are art-direction references only. Run the actual selected editor, review the exported live runtime, and preserve the original rig.
 
 See the [toolkit README](../../README.md) for launch and agent connection instructions.
+
+For cutscenes, use the [OpenToonz and Synfig cinematic workflow](../../workflows/CINEMATICS.md) and review the editable source and packaged video.

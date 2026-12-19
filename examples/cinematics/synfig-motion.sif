@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<canvas version="1.0" width="320" height="180" xres="2834.645752" yres="2834.645752" view-box="-4 2.25 4 -2.25" antialias="1" fps="12" begin-time="0f" end-time="11f" bgcolor="0.08 0.12 0.17 1">
+  <name>Vector motion test</name>
+  <desc>Technical authoring fixture for BAG rendering.</desc>
+  <layer type="solid_color" active="true" version="0.1" desc="Background">
+    <param name="amount"><real value="1"/></param>
+    <param name="blend_method"><integer value="0"/></param>
+    <param name="color"><color><r>0.08</r><g>0.12</g><b>0.17</b><a>1</a></color></param>
+  </layer>
+  <layer type="circle" active="true" version="0.1" desc="Motion">
+    <param name="amount"><real value="1"/></param>
+    <param name="blend_method"><integer value="0"/></param>
+    <param name="color"><color><r>0.12</r><g>0.75</g><b>0.65</b><a>1</a></color></param>
+    <param name="radius"><real value="0.7"/></param>
+    <param name="origin"><animated type="vector">
+      <waypoint time="0f" before="linear" after="linear"><vector><x>-2.4</x><y>0</y></vector></waypoint>
+      <waypoint time="11f" before="linear" after="linear"><vector><x>2.4</x><y>0</y></vector></waypoint>
+    </animated></param>
+    <param name="feather"><real value="0"/></param>
+    <param name="invert"><bool value="false"/></param>
+  </layer>
+</canvas>

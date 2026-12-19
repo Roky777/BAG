@@ -383,6 +383,13 @@ class Studio:
                     previous = db.execute("SELECT details FROM runs WHERE id=?", (states[prerequisite]["current"],)).fetchone()
                     if not previous or json.loads(previous["details"]).get("game_fingerprint") != fingerprint:
                         raise StudioError("The game changed after " + prerequisite + ". Rerun and review that stage before continuing.")
+            if info["workflow"] == "web-production" and task in {"playtest","release"}:
+                from .pipeline import cinematic_fingerprint, selected_plan
+                capture_run=db.execute("SELECT details FROM runs WHERE id=?", (states["capture"]["current"],)).fetchone()
+                approved_cinematics=json.loads(capture_run["details"]).get("cinematic_fingerprint")
+                if selected_plan(game.parent).get("cinematics") or approved_cinematics is not None:
+                    if approved_cinematics!=cinematic_fingerprint(game.parent):
+                        raise StudioError("The authored cinematic sources changed. Rerender and review capture.")
             if info["workflow"] == "web-production" and task == "release":
                 from .pipeline import route_fingerprint
                 test_run = db.execute("SELECT details FROM runs WHERE id=?", (states["playtest"]["current"],)).fetchone()
