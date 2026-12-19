@@ -141,7 +141,7 @@ class ControlCenter(HttpHandler):
             return self.live_log(query("project"), query("run"))
         if path.startswith("/artifact/"):
             return self.artifact(path.removeprefix("/artifact/"), query("download") == "1")
-        files = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css",
+        files = {"/": "index.html", "/app.js": "app.js", "/style.css": "style.css", "/theme.css": "theme.css",
                  "/rig-editor/": "rig-editor.html", "/rig-editor/edit.mjs": "rig-editor.mjs",
                  "/rig-editor/edit.css": "rig-editor.css"}
         if path in files:

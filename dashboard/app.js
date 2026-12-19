@@ -28,9 +28,27 @@ async function api(path, body) {
   if (!response.ok) throw Error(payload.error || "The local runner did not respond.");
   return payload;
 }
-function flash(text, error = false) {
+function flash(text, error = false, review = false) {
   notice.hidden = false;
-  notice.textContent = text;
+  const message = document.createElement("span");
+  message.textContent = text;
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  if (review) {
+    const checks = document.createElement("a");
+    checks.className = "button sm";
+    checks.href = "#workbench/quality";
+    checks.textContent = "Review checks";
+    actions.append(checks);
+  }
+  const dismiss = document.createElement("button");
+  dismiss.type = "button";
+  dismiss.className = "button quiet sm";
+  dismiss.textContent = "Dismiss";
+  dismiss.addEventListener("click", () => notice.hidden = true);
+  actions.append(dismiss);
+  notice.replaceChildren(message, actions);
+  notice.classList.add("with-action");
   notice.classList.toggle("error", error);
 }
 function connected(ok) {
@@ -187,9 +205,10 @@ const workSections = {
 };
 let workSection = "scene";
 let workInfo = null;
+let previewMode = "desktop";
 
 function workbench() {
-  return `${heading("Play & edit", "Review and revise the game through every production stage.")}
+  return `${heading("Play & edit", data.project.title)}
     <div id="workbench" data-project="${e(project)}">
       <div id="work-sections" class="work-sections" role="navigation" aria-label="Production workbench">
         ${Object.entries(workSections).map(([id, section]) =>
@@ -197,20 +216,56 @@ function workbench() {
       </div>
       <div class="work-layout">
         <section class="card work-preview">
-          <div class="card-head"><h2>Working preview</h2><div class="actions">
-            ${button("Reload preview", "work-reload", "", "sm")}
-            <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
+          <div class="card-head work-toolbar"><h2>Working preview</h2><div class="actions">
+            <div class="work-view-modes" role="group" aria-label="Preview size" hidden>
+              ${button("Desktop", "work-size", "desktop", "sm")}
+              ${button("Phone", "work-size", "phone", "sm")}
+            </div>
+            ${button("Reload", "work-reload", "", "quiet sm")}
+            <button class="button quiet sm" id="work-expand" type="button" data-action="work-expand" aria-expanded="false" hidden>Expand</button>
           </div></div>
           <div id="work-stage"><p class="copy">Finding the working game…</p></div>
-          <div class="card-body actions">${link("Build history", "#library", "sm")}</div>
+          <div class="work-preview-footer"><div class="actions">
+            <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
+            <button class="button quiet sm work-jump" type="button" data-action="work-jump">Section controls ↓</button>
+          </div>${link("Build history", "#library", "quiet sm")}</div>
         </section>
-        <section class="card" id="work-controls" aria-label="Current production section"></section>
+        <section class="card work-controls" id="work-controls" tabindex="-1" aria-label="Current production section"></section>
       </div>
     </div>`;
 }
 
 const workspaceURL = id => "/api/workspace?project=" + encodeURIComponent(id);
 const workingGame = id => `${previewOrigin}/work/${encodeURIComponent(id)}/index.html`;
+
+function sizePreview(mode) {
+  previewMode = mode;
+  content.querySelector("#work-stage").dataset.screen = mode;
+  for (const control of content.querySelectorAll('[data-action="work-size"]')) {
+    control.setAttribute("aria-pressed", String(control.dataset.id === mode));
+  }
+}
+
+function setPreviewExpanded(expanded) {
+  const preview = content.querySelector(".work-preview");
+  if (!preview) return;
+  preview.classList.toggle("expanded", expanded);
+  document.body.classList.toggle("preview-expanded", expanded);
+  for (const other of document.querySelectorAll(".sidebar, #workspace > header, #notice, #content > .section-head, #work-sections, #work-controls")) {
+    other.inert = expanded;
+  }
+  const toggle = preview.querySelector("#work-expand");
+  toggle.setAttribute("aria-expanded", String(expanded));
+  toggle.textContent = expanded ? "Close expanded view" : "Expand";
+  if (expanded) {
+    preview.setAttribute("role", "dialog");
+    preview.setAttribute("aria-label", "Expanded game preview");
+    preview.setAttribute("aria-modal", "true");
+  } else {
+    for (const attribute of ["role","aria-label","aria-modal"]) preview.removeAttribute(attribute);
+  }
+  toggle.focus({preventScroll:true});
+}
 
 async function loadWorkbench(reload = true) {
   const root = content.querySelector("#workbench");
@@ -222,6 +277,10 @@ async function loadWorkbench(reload = true) {
   const stage = root.querySelector("#work-stage");
   const open = root.querySelector("#work-open");
   open.hidden = !result.playable;
+  root.querySelector(".work-view-modes").hidden = !result.playable;
+  root.querySelector("#work-expand").hidden = !result.playable;
+  if (!result.playable && document.body.classList.contains("preview-expanded")) setPreviewExpanded(false);
+  sizePreview(previewMode);
   if (result.playable && (reload || !stage.querySelector("iframe"))) {
     const frame = document.createElement("iframe");
     frame.title = "Working game";
@@ -267,8 +326,13 @@ function workbenchControls() {
   const panel = content.querySelector("#work-controls");
   if (!panel) return;
   const section = workSections[workSection];
+  const sameSection = panel.dataset.section === workSection;
+  panel.dataset.section = workSection;
   const oldPicker = panel.querySelector("#work-file");
-  const selected = oldPicker?.selectedOptions[0];
+  const selected = sameSection ? oldPicker?.selectedOptions[0] : null;
+  const oldSearch = sameSection ? panel.querySelector("#work-search") : null;
+  const start = oldSearch === document.activeElement ? oldSearch.selectionStart : null;
+  const end = start === null ? null : oldSearch.selectionEnd;
   const paths = sectionFiles(workSection);
   const matches = section.tasks.map(id => data.tasks.find(task => task.id === id)).filter(Boolean);
   const revisions = new Set(matches.map(task => task.current).filter(Boolean));
@@ -293,34 +357,71 @@ function workbenchControls() {
       ${["rig","animation"].includes(workSection) && workInfo && !workInfo.rigEditor
         ? '<p class="copy">The visual editor is available once a Rigby2D character is integrated.</p>' : ""}
       ${workSection === "tools" ? button("Available tools", "tools") : ""}
-      ${paths.length ? `<div class="work-files">${field("Working file", `<select id="work-file" aria-label="Editable file">
-        ${paths.map(file => `<option value="${e(file.path)}" data-scope="${e(file.scope)}" data-operation="${e(file.operation || "")}">${e(file.path)}</option>`).join("")}
-        </select>`)}<div class="actions">${button("Open file", "work-edit", "", "primary sm")}
+      ${paths.length ? `<div class="work-files">
+        ${paths.length > 6 ? field("Find a file", '<input type="search" id="work-search" placeholder="Filter by name or path">') : ""}
+        ${field("Working file", '<select id="work-file" aria-label="Editable file"></select>')}
+        <small id="work-file-note" aria-live="polite"></small>
+        <div class="actions">${button("Open file", "work-edit", "", "primary sm")}
           ${button("Run selected tool", "work-produce", "", "sm")}</div></div>` : ""}
-      ${matches.map(sectionTask).join("")}
+      ${matches.length ? `<div class="work-tasks"><h3>Review &amp; checks</h3>${matches.map(sectionTask).join("")}</div>` : ""}
       ${evidence.length ? `<div class="work-evidence"><h3>Current evidence</h3>
         ${evidence.map(asset => `<div class="actions">${button(asset.name, "asset", asset.id, "sm")}
           ${asset.kind === "web_build" ? link("Play package", formatBuild(asset), "sm", true) : ""}
           ${["build","web_build"].includes(asset.kind) ? link("Download ZIP", asset.url + "?download=1", "sm") : ""}
         </div>`).join("")}</div>` : ""}
     </div>`;
-  if (selected) {
-    const picker = panel.querySelector("#work-file");
-    const match = [...(picker?.options ?? [])].find(option =>
-      option.value === selected.value && option.dataset.scope === selected.dataset.scope);
-    if (match) picker.selectedIndex = match.index;
+  const search = panel.querySelector("#work-search");
+  if (search && oldSearch) {
+    search.value = oldSearch.value;
+    if (start !== null) {
+      search.focus({preventScroll:true});
+      search.setSelectionRange(start,end);
+    }
   }
-  workbenchToolAction();
+  filterWorkbenchFiles(selected);
   for (const tab of content.querySelectorAll("#work-sections a")) {
     if (tab.hash === "#workbench/" + workSection) tab.setAttribute("aria-current", "location");
     else tab.removeAttribute("aria-current");
   }
+  alignWorkTab();
+}
+
+function alignWorkTab() {
+  const tab = content.querySelector("#work-sections a[aria-current]");
+  if (!tab) return;
+  const rail = tab.parentElement;
+  const visible = rail.getBoundingClientRect();
+  const active = tab.getBoundingClientRect();
+  if (active.right > visible.right) rail.scrollLeft += active.right - visible.right + 6;
+  if (active.left < visible.left) rail.scrollLeft += active.left - visible.left - 6;
+}
+
+function filterWorkbenchFiles(previous) {
+  const picker = content.querySelector("#work-file");
+  if (!picker) return;
+  const selected = previous || picker.selectedOptions[0];
+  const query = content.querySelector("#work-search")?.value.trim().toLowerCase() || "";
+  const paths = sectionFiles(workSection).filter(file => file.path.toLowerCase().includes(query));
+  picker.replaceChildren(...paths.map(file => {
+    const option = new Option(file.path, file.path);
+    Object.assign(option.dataset, {scope:file.scope, operation:file.operation || "", mode:file.mode});
+    option.selected = file.path === selected?.value && file.scope === selected.dataset.scope;
+    return option;
+  }));
+  picker.disabled = !paths.length;
+  workbenchToolAction();
 }
 
 function workbenchToolAction() {
   const run = content.querySelector('[data-action="work-produce"]');
   if (!run) return;
-  const operation = content.querySelector("#work-file").selectedOptions[0]?.dataset.operation;
+  const file = content.querySelector("#work-file").selectedOptions[0]?.dataset;
+  const operation = file?.operation;
+  const edit = content.querySelector('[data-action="work-edit"]');
+  edit.disabled = !file;
+  edit.textContent = file?.mode === "text" ? "Edit file" : file ? "Replace file" : "Open file";
+  content.querySelector("#work-file-note").textContent = !file ? "No matching files." : file.scope === "production"
+    ? "Production source · the working preview stays open" : "Game file · saving reloads the preview";
   run.hidden = !operation;
   run.disabled = isRunning() || data.project.paused;
   const titles = {character_review:"Run design tool", browser_route:"Run this route", rigby_author:"Run Rigby2D",
@@ -525,6 +626,7 @@ async function bootstrap() {
   await connect(initial);
 }
 function navigate() {
+  if (document.body.classList.contains("preview-expanded")) setPreviewExpanded(false);
   const [page, section] = location.hash.slice(1).split("/");
   view = Object.hasOwn(labels, page) ? page : "overview";
   workSection = Object.hasOwn(workSections, section) ? section : "scene";
@@ -548,6 +650,14 @@ document.addEventListener("click", async event => {
     if (action === "close") dialog.close();
     if (action === "gdd") openDialog("Game design document", `<pre>${e(data.project.gdd)}</pre>`);
     if (action === "work-reload") await loadWorkbench();
+    if (action === "work-size") sizePreview(id);
+    if (action === "work-expand") setPreviewExpanded(target.getAttribute("aria-expanded") !== "true");
+    if (action === "work-jump") {
+      if (document.body.classList.contains("preview-expanded")) setPreviewExpanded(false);
+      const controls = content.querySelector("#work-controls");
+      controls.focus({preventScroll:true});
+      controls.scrollIntoView({block:"start"});
+    }
     if (action === "work-edit") {
       const option = content.querySelector("#work-file").selectedOptions[0];
       await openWorkingFile(option.value, option.dataset.scope);
@@ -656,7 +766,7 @@ document.addEventListener("submit", async event => {
       dialog.close();
       await refresh();
       if (edit.scope === "game") await loadWorkbench();
-      flash(edit.undo ? "Previous version restored. Rerun the affected checks." : "Edit saved. Rerun the affected checks.");
+      flash(edit.undo ? "Previous version restored. Rerun the affected checks." : "Edit saved. Rerun the affected checks.", false, true);
       break;
     }
     case "review": {
@@ -687,8 +797,29 @@ dialog.addEventListener("change", async event => {
 content.addEventListener("change", event => {
   if (event.target.id === "work-file") workbenchToolAction();
 });
+content.addEventListener("input", event => {
+  if (event.target.id === "work-search") filterWorkbenchFiles();
+});
+content.addEventListener("keydown", event => {
+  if (event.target.id !== "work-search") return;
+  if (event.key === "Escape" && event.target.value) {
+    event.preventDefault();
+    event.target.value = "";
+    filterWorkbenchFiles();
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    content.querySelector('[data-action="work-edit"]')?.click();
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("preview-expanded")) {
+    event.preventDefault();
+    setPreviewExpanded(false);
+  }
+});
 document.querySelector("#new-project").addEventListener("click", createDialog);
 projectSelect.addEventListener("change", () => connect(projectSelect.value).catch(error => flash(error.message, true)));
 addEventListener("hashchange", navigate);
+addEventListener("resize", alignWorkTab);
 navigate();
 bootstrap().catch(error => {connected(false); flash(error.message, true);});
