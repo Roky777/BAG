@@ -386,6 +386,11 @@ def execute_task(definition, root, scratch, submitted):
     if kind.startswith("production_"):
         from .pipeline import execute_pipeline
         return execute_pipeline(kind, root, scratch, log)
+    if definition["workflow_id"] == "web-production" and definition["id"] == "prototype":
+        from .blocking import blocking_inputs, run_blocking
+        inputs = blocking_inputs(root / "source")
+        if inputs:
+            return run_blocking(root / "source", scratch, log, inputs)
     if kind.startswith("web_"):
         from .web import execute_web
         return execute_web(kind, game, scratch, log)

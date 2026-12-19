@@ -9,7 +9,7 @@ The developer supplies a GDD and the AI resolves important decisions before auth
 | Stage | Actual tool operation | Review |
 | --- | --- | --- |
 | Brief | Import the GDD-derived design and production decisions | Confirm scope and quality targets |
-| Prototype | Package and launch the normal browser game in Chrome | First input, core fun, success, failure and retry |
+| Prototype | Package the rough game and drive its hardest action through the normal Chrome entry | Judge the action at its intended camera and approve timed observations before producing character art |
 | Visual development | Character review renders source sheets at intended playing size. Environment option validates and presents a design board | Original anatomy, character construction, expressions, key poses and visual identity |
 | Art | Validate source archive and asset provenance | Consistent, editable original artwork and fit |
 | Animation | Run the selected Rigby2D, native, Blender or Spine adapter, or submit custom non-character motion source. Run game-specific pose checks in Chrome | Contact, expressions, acting, transition and game integration |
@@ -19,6 +19,29 @@ The developer supplies a GDD and the AI resolves important decisions before auth
 | Release | Package and launch the reviewed build in Chrome. Check package size and local readiness budget | Release evidence and portable ZIP |
 
 The release uses the same packaged files as the approved capture and independent playtest. The runner fingerprints the actual package inputs, rejects a changed game, and requires rerunning the relevant stage. The approved visual development and animation selection also have a fingerprint. The route specification is fingerprinted before release. Review decisions are attached to specific runs.
+
+## Playable blocking
+
+The default version 2 character plan creates `production/blocking.json`. Name one difficult action with `action`, describe what should read and feel with `intent`, describe distance, framing and motion with `camera`, and supply a project-relative `route`. Existing version 1 character projects can opt in by adding `"blocking": "production/blocking.json"` to the pipeline plan. Environment projects keep the browser preview.
+
+1. Block one complete challenge through the normal browser entry in `source/game`. Draw rough silhouettes and key poses, then tune rhythm, contact, camera and player control there. Choose the motion most likely to expose a problem. Include the lead-in, physical action, recovery into control, and a way to retry.
+2. Author a short real-input route at the intended test viewport. Trigger the action by keyboard or pointer, sample it with `motion_samples` whose `case` equals `action`, and assert an observable outcome. Keep the recorded route under 20 seconds. A climb might use the following route. The selector and key must correspond to the game's real controls and feedback.
+
+   ```json
+   {
+     "viewport": {"width": 960, "height": 540},
+     "steps": [
+       {"action": "key_down", "key": "ArrowUp"},
+       {"action": "motion_samples", "case": "climb", "count": 8, "interval_ms": 100},
+       {"action": "key_up", "key": "ArrowUp"},
+       {"action": "assert_text", "selector": "#status", "text": "On ledge", "timeout_ms": 1000}
+     ]
+   }
+   ```
+
+3. Run `prototype`. Play the saved ZIP and inspect the normal-speed clip and sampled poses. The silent MP4 preserves actual Chrome frame timing on a 30 fps timeline. Review silhouette, weight, timing, transition, acting and responsiveness against the brief. Copy the run's assessment template to `source/production/blocking-assessment.json`. For each criterion, enter an observation grounded in the clip, its timestamp in seconds, and `pass` or `revise`.
+4. Fix motion at its source. Record a structured revision with `diagnosis.area` set to `pose`, `timing`, `art`, `rig`, `integration` or `camera`, and write the intended correction in `diagnosis.fix`. Request changes, repair the cause, and rerun the same route. The dashboard also accepts direct developer feedback.
+5. Approve only after replaying the action with normal input. Approval pins the reviewed assessment, playable and route. Carry the accepted poses, timing and camera into design and rigging. The game can evolve after approval. Changing the blocking specification or route requires a fresh approved run. Later capture and release checks still apply to the finished build.
 
 ## Choose the tools suited to the GDD
 

@@ -28,7 +28,7 @@
         "brief"
       ],
       "review": true,
-      "instructions": "Create the JavaScript game in source/game. Use its actual browser entry to demonstrate a goal, core action, failure and retry. Launch the staged build in Chrome and collect a gameplay frame."
+      "instructions": "Create a rough playable in source/game before finishing art or building a rig. Show the goal, core action, failure and retry at the intended camera. For version 2 character projects, fill production/blocking.json and run its real-input route. Inspect the clip and timed poses, complete the assessment, and fix blocking defects before visual development."
     },
     {
       "id": "character_design",

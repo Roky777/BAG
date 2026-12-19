@@ -62,6 +62,11 @@ def production_files(root):
         return data if isinstance(data, dict) else {}
 
     plan = read_object(include("production/pipeline.json", "tools"))
+    design = plan.get("design")
+    if isinstance(design, dict) and design.get("kind") == "character" and plan.get("blocking"):
+        blocking = read_object(include(plan["blocking"], "scene_blocking"))
+        include(blocking.get("route"), "scene_blocking")
+        include("production/blocking-assessment.json", "blocking_review")
     recipe = plan.get("character_production")
     if isinstance(recipe, dict) and plan.get("animation_quality") == "production":
         include(recipe.get("art_source"), "art")
@@ -261,7 +266,8 @@ def revise(studio, project, name, expected, content=None, *, scope="game", repla
         tasks = {"tools": ("character_design", "rig", "capture", "playtest"),
                  "art": ("character_design", "art"), "rig": ("rig",),
                  "cinematics": ("capture",), "quality": ("playtest",),
-                 "animation_review": ("playtest",)}
+                 "animation_review": ("playtest",), "scene_blocking": ("prototype",),
+                 "blocking_review": ()}
         if section == "quality":
             plan = json.loads((root / "source/production/pipeline.json").read_text())
             if isinstance(plan.get("motion_review"), dict) and plan["motion_review"].get("cases"):

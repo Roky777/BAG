@@ -96,6 +96,9 @@ class WorkflowTests(unittest.TestCase):
         self.submit()
         brief = self.run_task()
         self.studio.record_review("clockwork-garden", "brief", brief["run"], "approve", "")
+        # Exercise failed-run artifact retention through the legacy preview.
+        plan = self.studio.project_path("clockwork-garden") / "source/production/pipeline.json"
+        plan.write_text(json.dumps({"version": 1, "design": {"kind": "character"}}))
         report = self.home / "check.json"
         report.write_text('{"checks":[{"id":"input","passed":false}]}')
         failure = StageError("Input check failed.", [("check", "check.json", "report", report)],
@@ -104,6 +107,61 @@ class WorkflowTests(unittest.TestCase):
             attempt = self.run_task("prototype")
         self.assertEqual(attempt["status"], "failed")
         self.assertEqual(self.studio.artifact(attempt["artifacts"][0])[1].read_text(), report.read_text())
+
+    def test_playable_blocking_pins_review_and_blocks_stale_route(self):
+        project = "clockwork-garden"
+        source = self.studio.project_path(project) / "source"
+        production = source / "production"
+        self.submit()
+        brief = self.run_task()
+        self.studio.record_review(project, "brief", brief["run"], "approve", "")
+        (source / "game/index.html").write_text("<title>Valve reach</title>")
+        (production / "blocking.json").write_text(json.dumps({
+            "action": "reach", "intent": "Reach the valve", "camera": "Side view",
+            "route": "production/blocking-route.json",
+        }))
+        route = production / "blocking-route.json"
+        route_steps = {"steps": [
+            {"action": "key_down", "key": "Space"},
+            {"action": "motion_samples", "case": "reach"},
+            {"action": "assert_visible", "selector": "#valve-on"},
+        ]}
+        route.write_text(json.dumps(route_steps))
+
+        def fake_browser(root, spec, scratch, log):
+            self.assertTrue(spec["record_motion"])
+            (scratch / "route.json").write_text(json.dumps(spec))
+            (scratch / "Browser game.zip").write_bytes(b"package")
+            return [], {"recording": {"duration_ms": 800}}
+
+        with patch("studio.blocking.browser_route", side_effect=fake_browser):
+            result = self.run_task("prototype")
+            self.assertEqual(result["status"], "needs_review")
+            with self.assertRaises(StudioError):
+                self.studio.record_review(project, "prototype", result["run"], "approve", "")
+            findings = {
+                name: {"seconds": 0.4, "observation": "The reach moves toward the valve.", "result": "pass"}
+                for name in result["blocking_criteria"]
+            }
+            assessment = production / "blocking-assessment.json"
+            assessment.write_text(json.dumps({
+                "run": result["run"], "action": "reach", "findings": findings,
+                "diagnosis": {"area": "timing", "fix": "Bring the reach forward to the press."},
+            }))
+            self.studio.record_review(project, "prototype", result["run"], "changes", "Late response.")
+            snapshot = self.studio.snapshot(project)
+            self.assertEqual(snapshot["runs"][0]["details"]["blocking_revision"]["area"], "timing")
+
+            result = self.run_task("prototype")
+            assessment.write_text(json.dumps({"run": result["run"], "action": "reach", "findings": findings}))
+            route.write_text(json.dumps(route_steps, indent=2))
+            with self.assertRaisesRegex(StudioError, "route changed"):
+                self.studio.record_review(project, "prototype", result["run"], "approve", "")
+            route.write_text(json.dumps(route_steps))
+            self.studio.record_review(project, "prototype", result["run"], "approve", "")
+            route.write_text(json.dumps(route_steps, indent=2))
+            with self.assertRaisesRegex(StudioError, "route changed"):
+                self.run_task("character_design")
 
     def test_rejects_disguised_image_and_unsafe_archive(self):
         fake = self.home / "concept.png"

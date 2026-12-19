@@ -194,7 +194,7 @@ function tests() {
 const workSections = {
   brief: {title:"Brief", tasks:["brief"], note:"Read the original GDD and review or update the agreed brief."},
   art: {title:"Art", tasks:["character_design","art"], note:"Review the visual direction, replace game art, or submit editable source."},
-  scene: {title:"Scene & controls", tasks:["prototype"], note:"Play the current level and adjust its layout, camera, or controls in the game files."},
+  scene: {title:"Scene & controls", tasks:["prototype"], note:"Play the level, edit its controls and camera, or review the first action at gameplay size."},
   rig: {title:"Rig & placement", tasks:["rig"], note:"Adjust rest-pose joint placement or open the source rig in your authoring tool."},
   animation: {title:"Animation", tasks:["rig","capture"], note:"Scrub clips, update a keyframe, and review the result in motion."},
   audio: {title:"Audio", tasks:["audio"], note:"Replace working audio, review the cue sheet, and test timing in the game."},
@@ -297,7 +297,7 @@ async function loadWorkbench(reload = true) {
 function sectionFiles(section) {
   return (workInfo?.files ?? []).filter(file => {
     if (file.scope === "production") {
-      return file.section === section || (section === "animation" && ["rig", "animation_review"].includes(file.section));
+      return file.section === section || (section === "scene" && ["scene_blocking", "blocking_review"].includes(file.section)) || (section === "animation" && ["rig", "animation_review"].includes(file.section));
     }
     const suffix = file.path.split(".").at(-1).toLowerCase();
     if (section === "scene") return file.mode === "text";
@@ -311,7 +311,7 @@ function sectionFiles(section) {
 function sectionTask(task) {
   const canRun = !task.blocked_by.length && !task.missing.length && !isRunning() && !data.project.paused;
   const runLabel = {release:"Package game", playtest:"Run browser tests", rig:"Run rig checks", capture:"Capture gameplay",
-    prototype:"Validate preview", audio:"Run audio checks", character_design:"Run design review", brief:"Submit for review", art:"Submit for review"};
+    prototype:"Test playable", audio:"Run audio checks", character_design:"Run design review", brief:"Submit for review", art:"Submit for review"};
   return `<div class="work-task">
     <div class="work-task-name"><strong>${e(task.title)}</strong>${tag(task.status)}</div>
     ${task.blocked_by.length ? `<small>Requires ${e(task.blocked_by.map(titleFor).join(", "))}</small>` : ""}
@@ -543,8 +543,10 @@ function openRun(id) {
   const pendingReview = task.status === "needs_review" && task.current === id;
   const reopenReview = task.status === "approved" && task.current === id;
   const review = pendingReview || reopenReview;
+  const blocking = run.details.blocking_action;
   const form = review ? `<form class="review-form" data-form="review" data-id="${e(id)}" data-task="${e(run.task)}">
     <h3>${pendingReview ? "Review this version" : "Request another pass"}</h3>
+    ${blocking && pendingReview ? `<p class="copy">Play the build and watch the input capture. The production agent records timed findings before approval.</p>` : ""}
     ${field("Your name", '<input name="reviewer" required maxlength="100" value="Developer">')}
     ${field("Feedback", '<textarea name="note" maxlength="12000" placeholder="What works or what should change?"></textarea>')}
     ${files.length ? field("Attach to an artifact", `<select name="artifact"><option value="">Entire run</option>
@@ -553,6 +555,8 @@ function openRun(id) {
     <div class="actions">${pendingReview ? '<button class="button primary" type="submit" value="approve">Approve</button>' : ""}
     <button class="button" type="submit" value="changes">Request changes</button></div></form>` : "";
   openDialog(task.title, `${tag(run.status)}<p class="copy">${e(run.details.message || "Tool running…")}</p>
+    ${blocking ? `<p class="copy"><strong>${e(blocking)}</strong> · ${e(run.details.blocking_intent)}<br>${e(run.details.blocking_camera)}</p>` : ""}
+    ${run.details.blocking_revision ? `<p class="copy">Revise ${e(run.details.blocking_revision.area)} · ${e(run.details.blocking_revision.fix)}</p>` : ""}
     ${visual ? `<div class="asset">${assetMarkup(visual)}</div>` : ""}
     ${files.map(asset => `<div class="list-row"><span><strong>${e(asset.name)}</strong><small>${filesize(asset.size)}</small></span>
        ${button("Open", "asset", asset.id, "sm")}</div>`).join("")}

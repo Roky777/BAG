@@ -173,6 +173,7 @@ class Studio:
                 production = directory / "source" / "production"
                 production.mkdir(exist_ok=True)
                 shutil.copyfile(ROOT/"workflows"/"pipeline-template.json",production/"pipeline.json")
+                shutil.copyfile(ROOT/"workflows"/"blocking-template.json",production/"blocking.json")
             db.execute("INSERT INTO projects(id,title,gdd,created,workflow) VALUES (?,?,?,?,?)",
                        (project, title.strip(), gdd, now(), workflow))
             db.executemany("INSERT INTO tasks(project,task,status) VALUES (?,?,?)",
@@ -376,6 +377,22 @@ class Studio:
             game = self.home / "projects" / project / "source" / "game"
             signature_root = game.parent if definition["kind"].startswith("production_") else game
             signature = stage_signature(definition, signature_root, submitted, deps)
+            if info["workflow"] == "web-production" and task in {
+                "prototype", "character_design", "art", "rig", "audio", "capture", "playtest", "release"
+            }:
+                from .blocking import PLAN, blocking_inputs, blocking_path, verify_blocking
+                from .production import load_spec
+                plan = load_spec(game.parent, PLAN)
+                if task == "prototype":
+                    blocking = blocking_inputs(game.parent)
+                    if blocking:
+                        signature = hashlib.sha256(f"{signature}:{blocking[2]}".encode()).hexdigest()
+                else:
+                    previous = db.execute("SELECT details FROM runs WHERE id=?",
+                                          (states["prototype"]["current"],)).fetchone()
+                    evidence = json.loads(previous["details"]) if previous else {}
+                    if blocking_path(plan) or evidence.get("blocking_fingerprint"):
+                        verify_blocking(game.parent, evidence)
             if info["workflow"] == "web-production" and task in {"art","rig","capture","playtest","release"}:
                 from .pipeline import design_fingerprint
                 previous = db.execute("SELECT details FROM runs WHERE id=?", (states["character_design"]["current"],)).fetchone()
@@ -490,7 +507,7 @@ class Studio:
         if seconds is not None and (not isinstance(seconds, (int, float)) or not 0 <= seconds <= 36000):
             raise StudioError("Enter a valid capture timestamp in seconds.")
         with self.connection(write=True) as db:
-            self._project(db, project)
+            info = self._project(db, project)
             row = self._rows(db, project)[task]
             if row["current"] != run or not (row["status"] == "needs_review" or
                                                  (row["status"] == "approved" and decision == "changes")):
@@ -498,6 +515,23 @@ class Studio:
             if artifact and not db.execute("SELECT 1 FROM artifacts WHERE id=? AND project=? AND run=?",
                                            (artifact, project, run)).fetchone():
                 raise StudioError("Choose an artifact from this run.")
+            if task == "prototype" and info["workflow"] == "web-production":
+                details = json.loads(db.execute("SELECT details FROM runs WHERE id=?", (run,)).fetchone()["details"])
+                if "blocking_fingerprint" in details:
+                    from .blocking import verify_assessment, verify_blocking
+                    source = self.home / "projects" / project / "source"
+                    if decision == "approve":
+                        verify_blocking(source, details, current_game=True)
+                    assessment = verify_assessment(source, run, details, decision)
+                    if assessment:
+                        from .tools import record
+                        snapshot = record(source.parent / "runs" / run, "blocking-assessment-reviewed.json", assessment)
+                        self._store(db, project, run, task, "blocking_assessment", "Reviewed blocking assessment.json",
+                                    "report", snapshot)
+                        if decision == "changes":
+                            diagnosis = assessment["diagnosis"]
+                            details["blocking_revision"] = diagnosis
+                            db.execute("UPDATE runs SET details=? WHERE id=?", (json.dumps(details), run))
             if task == "capture" and decision == "approve":
                 details = json.loads(db.execute("SELECT details FROM runs WHERE id=?", (run,)).fetchone()["details"])
                 if "visual_assessment_criteria" in details:

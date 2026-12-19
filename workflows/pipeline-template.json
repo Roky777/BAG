@@ -1,5 +1,6 @@
 {
-  "version": 1,
+  "version": 2,
+  "blocking": "production/blocking.json",
   "animation_quality": "production",
   "character_production": {
     "representation": "layered_2d",

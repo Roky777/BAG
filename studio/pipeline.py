@@ -18,7 +18,10 @@ def game_fingerprint(game):
 def selected_plan(source):
     from .production import load_spec, require, ident
     spec = load_spec(source,"production/pipeline.json")
-    require(spec.get("version")==1,"Production pipeline version must be 1.")
+    require(type(spec.get("version")) is int and spec["version"] in {1, 2},
+            "Production pipeline version must be 1 or 2.")
+    from .blocking import blocking_path
+    blocking_path(spec)
     require(spec.get("animation_quality", "legacy") in {"production", "professional", "legacy"},
             "Choose the animation quality workflow.")
     for key in ("art_direction","reference_qualities","target_devices"):

@@ -31,8 +31,20 @@ try {
   });
   const pending = new Map();
   let sequence = 0;
+  let recording = null;
+  let recordingOverflow = false;
+  const routeFrames = [];
   socket.addEventListener("message", event => {
     const message = JSON.parse(event.data);
+    if (message.method === "Page.screencastFrame") {
+      const {data, metadata, sessionId} = message.params;
+      send("Page.screencastFrameAck", {sessionId}).catch(error => errors.push(error.message));
+      if (recording !== null) {
+        const time = performance.now() - recording;
+        if (time > 20000 || routeFrames.length >= 1250) recordingOverflow = true;
+        else routeFrames.push({data, time, timestamp:metadata.timestamp});
+      }
+    }
     if (message.method === "Runtime.exceptionThrown")
       errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
     const action = pending.get(message.id);
@@ -81,8 +93,17 @@ try {
     const {steps} = routeSpec;
     const checks=[];
     const motionSamples=[];
+    const inputEvents=[];
     let sampleCount=0;
+    if (routeSpec.record_motion === true) {
+      recording = performance.now();
+      await send("Page.startScreencast", {format:"jpeg", quality:86,maxWidth:1280,maxHeight:960,everyNthFrame:1});
+      // Preserve a short opening beat so the first input is visible.
+      await new Promise(resolve => setTimeout(resolve,165));
+    }
     for (const [i,step] of steps.entries()) {
+      if(recording!==null && ["key_down","key_up","click","pointer_down","pointer_up"].includes(step.action))
+        inputEvents.push({step:i+1,action:step.action,key:step.key,elapsed_ms:Math.round(performance.now()-recording)});
       const selector=JSON.stringify(step.selector);
       const node=step.selector ? "document.querySelector("+selector+")" : "null";
       const visible = "(()=>{const e="+node+";return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!==\"hidden\"})()";
@@ -167,6 +188,34 @@ try {
     if(!checks.length) throw Error("A route needs at least one assertion.");
     await shot(join(output,"route-final.png"));
     report={checks,evidence:"External CDP input and observed browser assertions",steps:steps.length,viewport,motion_samples:motionSamples};
+    if (recording !== null) {
+      await new Promise(resolve => setTimeout(resolve,220));
+      await send("Page.stopScreencast");
+      const stoppedAt = performance.now() - recording;
+      recording = null;
+      const folder = join(output,"live-frames");
+      await mkdir(folder,{recursive:true});
+      const first = routeFrames[0];
+      const frames = [];
+      for (const [index, frame] of routeFrames.entries()) {
+        const relative = Number.isFinite(frame.timestamp) && Number.isFinite(first.timestamp)
+          ? (frame.timestamp-first.timestamp)*1000 : frame.time-first.time;
+        const elapsed = Math.max(0,Math.round(relative));
+        if(frames.length && elapsed<=frames.at(-1).elapsed_ms) continue;
+        const file=String(index).padStart(4,"0")+".jpg";
+        await writeFile(join(folder,file),Buffer.from(frame.data,"base64"));
+        frames.push({file,elapsed_ms:elapsed});
+      }
+      const lastFrame = frames.at(-1);
+      const durationMs = lastFrame ? Math.max(lastFrame.elapsed_ms, Math.round(Math.min(stoppedAt, 20000)-first.time)) : 0;
+      const truncated = recordingOverflow || stoppedAt > 20000;
+      report.recording={frames,input_events:inputEvents.map(input=>({...input,
+        elapsed_ms:Math.max(0,input.elapsed_ms-Math.round(first?.time??0))})),duration_ms:durationMs,truncated};
+      checks.push({id:"live_recording",passed:!truncated&&frames.length>=6&&durationMs>=400
+          &&inputEvents.some(input=>["key_down","click","pointer_down"].includes(input.action)),
+        actual:{frames:frames.length,duration_ms:durationMs,truncated},
+        expected:{min_frames:6,min_duration_ms:400,requires_input:true}});
+    }
   } else if (mode === "preview") {
     report = await evaluate("({...gameToolkit.observe(), title:document.title, ready:performance.now(), entry:location.pathname})");
     await shot(join(output, "opening.png"));

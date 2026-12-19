@@ -264,7 +264,7 @@ def render_rig(root,spec,scratch,log):
 
 def browser_route(root,spec,scratch,log):
     from .web import staging_server,package_game
-    _,route_file=spec,record(scratch,"route.json",spec)
+    route_file=record(scratch,"route.json",spec)
     require(isinstance(spec.get("steps"),list) and 1<=len(spec["steps"])<=100,"Provide 1–100 browser route steps.")
     bundle,_,_=package_game(root/"game",scratch)
     with staging_server(bundle) as url:
@@ -294,6 +294,27 @@ def browser_route(root,spec,scratch,log):
             file = scratch / f'motion-{sequence["step"]:03d}-{sequence["case"]}.jpg'
             sheet.save(file, quality=92)
             outputs.append(("motion_contact_sheet", sequence["case"] + " — sampled motion.jpg", "image", file))
+    recording = result.get("recording")
+    if recording and len(recording["frames"]) >= 2:
+        frames = recording["frames"]
+        sequence = scratch / "live-frames" / "frames.txt"
+        lines = []
+        for current, following in zip(frames, frames[1:]):
+            lines.append(f"file {current['file']}")
+            lines.append(f"duration {(following['elapsed_ms']-current['elapsed_ms'])/1000:.3f}")
+        last_file = f"file {frames[-1]['file']}"
+        tail = (recording["duration_ms"] - frames[-1]["elapsed_ms"]) / 1000
+        lines.append(last_file)
+        if tail > 0:
+            lines.extend((f"duration {tail:.3f}", last_file))
+        sequence.write_text("\n".join(lines) + "\n")
+        movie = scratch / "live-motion.mp4"
+        command([executable("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error",
+                 "-f", "concat", "-safe", "1", "-i", str(sequence), "-vf",
+                 "fps=30,pad=ceil(iw/2)*2:ceil(ih/2)*2", "-pix_fmt", "yuv420p",
+                 "-c:v", "libx264", "-movflags", "+faststart", str(movie)], log, timeout=60)
+        outputs.append(("live_motion", "Live browser action.mp4", "video", movie))
+        shutil.rmtree(sequence.parent)
     if not all(check["passed"] for check in result["checks"]):
         raise StageError("Browser assertions failed.",outputs,result)
     return outputs,result
