@@ -17,7 +17,7 @@
           "label": "Game brief and decisions"
         }
       },
-      "instructions": "Clarify the first 30 seconds, core loop, inputs and target devices, reference qualities, original art direction, and what the first playable must prove. Agree on visual quality references, playing devices, performance budgets and required content. Map reference observations to original motion targets and independent input routes in motion_review. Author production/pipeline.json using the documented contract."
+      "instructions": "Clarify the first 30 seconds, core loop, inputs and target devices, reference qualities, original art direction, and what the first playable must prove. Agree on visual quality references, playing devices, performance budgets and required content. Plan the game-stage composition, opening, gameplay HUD and recovery path using workflows/GAME-INTERFACE-REVIEW.md. Map reference observations to original motion targets and independent input routes in motion_review. Author production/pipeline.json using the documented contract."
     },
     {
       "id": "prototype",
@@ -114,7 +114,7 @@
           "label": "Cue sheet and sourcing notes"
         }
       },
-      "instructions": "Document sound events, track sources, and verify timing and mix in the game. Deliver a brief for any audio that requires a different creator or tool. Review the real cues and music mix against the action in the playable build.",
+      "instructions": "Document sound events, track sources, and verify timing and mix in the game. For spoken games use workflows/VOICEOVER.md and the speech_generate adapter, audition every teaching sound, and import the reviewed audio and manifest before running this stage. Deliver a brief for any audio that requires a different creator or tool. Review the real cues and music mix against the action in the playable build.",
       "review": true
     },
     {
@@ -127,7 +127,7 @@
         "audio"
       ],
       "review": true,
-      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant references from the 300-game study and run the planned motion rehearsal routes. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Before approving a production character capture, record findings against each observed case and measured timestamp in production/animation-assessment.json. Use the generated form. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
+      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant references from the 300-game study and run the planned motion rehearsal routes. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Review the implemented loading, opening, gameplay HUD, menus, pause, results and retry states that apply to the game. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Before approving a production character capture, record findings against each observed case and measured timestamp in production/animation-assessment.json. Use the generated form. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
     },
     {
       "id": "playtest",

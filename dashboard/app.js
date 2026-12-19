@@ -426,7 +426,7 @@ function workbenchToolAction() {
   run.disabled = isRunning() || data.project.paused;
   const titles = {character_review:"Run design tool", browser_route:"Run this route", rigby_author:"Run Rigby2D",
     render_rig:"Render rig", blender_author:"Run Blender", blender_export:"Export Blender rig",
-    spine_export:"Export Spine rig", opentoonz_render:"Render OpenToonz scene", synfig_render:"Render Synfig scene"};
+    spine_export:"Export Spine rig", opentoonz_render:"Render OpenToonz scene", synfig_render:"Render Synfig scene", speech_generate:"Generate speech"};
   run.textContent = titles[operation] || "Run selected tool";
 }
 
@@ -685,7 +685,7 @@ document.addEventListener("click", async event => {
     if (action === "tools") openDialog("Production tools", Object.entries(data.capabilities).map(([name, tool]) =>
       `<div class="list-row"><span><strong>${e(name)}</strong><small>${e(tool.version || tool.message || "Not found")}</small></span>
       ${tag(tool.available ? "ready" : tool.available === null ? "needs_input" : "blocked")}</div>`).join("") + `<form data-form="produce"><h3>Run a production tool</h3>
-      ${field("Operation", '<select name="operation"><option value="character_review">Review character design and poses</option><option value="build_rig">Build character rig</option><option value="render_rig">Render character motion</option><option value="browser_route">Test browser route</option><option value="synfig_render">Render Synfig cinematic</option><option value="opentoonz_render">Render OpenToonz cinematic</option><option value="rigby_author">Rigby2D rig, animate and export</option><option value="blender_author">Author editable Blender character</option><option value="blender_export">Blender GLB export</option><option value="spine_export">Spine export</option></select>')}
+      ${field("Operation", '<select name="operation"><option value="speech_generate">Generate text-to-speech voiceover</option><option value="character_review">Review character design and poses</option><option value="build_rig">Build character rig</option><option value="render_rig">Render character motion</option><option value="browser_route">Test browser route</option><option value="synfig_render">Render Synfig cinematic</option><option value="opentoonz_render">Render OpenToonz cinematic</option><option value="rigby_author">Rigby2D rig, animate and export</option><option value="blender_author">Author editable Blender character</option><option value="blender_export">Blender GLB export</option><option value="spine_export">Spine export</option></select>')}
       ${field("Project source specification", '<input name="specification" required placeholder="production/courier-rig.json">')}
       <button class="button primary" type="submit">Run tool</button></form>`);
     if (action === "pause") {

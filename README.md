@@ -70,3 +70,7 @@ Render editable OpenToonz and Synfig scenes with the [cinematic workflow](workfl
 ## Production tool integration roadmap
 
 [Production tools research and integration specification](research/PRODUCTION-TOOL-RESEARCH.md) records verified vendor capabilities, current implementation gaps, animation authoring contracts and the staged benchmark plan. The reusable native rig and browser route tools are implemented. See [production tool usage](workflows/PRODUCTION-TOOLS.md) for supported operations, specifications, and editor integration limits.
+
+### Spoken games
+
+Use [Voiceover production](workflows/VOICEOVER.md) for bilingual dialogue, reading models, recorded phonemes and script-driven WAV exports. Generate from the CLI, MCP or Audio workbench, then review and import the speech bundle.

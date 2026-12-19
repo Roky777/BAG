@@ -393,6 +393,17 @@ class Studio:
                     evidence = json.loads(previous["details"]) if previous else {}
                     if blocking_path(plan) or evidence.get("blocking_fingerprint"):
                         verify_blocking(game.parent, evidence)
+            if info["workflow"] == "web-production" and task in {"audio", "capture", "playtest", "release"}:
+                from .voiceover import verify_voiceover
+                entry = plan.get("voiceover")
+                if entry is not None:
+                    manifest = verify_voiceover(game.parent, entry)
+                    if task == "audio":
+                        signature = hashlib.sha256((signature + json.dumps(manifest, sort_keys=True)).encode()).hexdigest()
+                    else:
+                        previous = db.execute("SELECT details FROM runs WHERE id=?", (states["audio"]["current"],)).fetchone()
+                        if not previous or json.loads(previous["details"]).get("voiceover") != manifest:
+                            raise StudioError("The packaged speech changed after audio review. Rerun and review audio.")
             if info["workflow"] == "web-production" and task in {"art","rig","capture","playtest","release"}:
                 from .pipeline import design_fingerprint
                 previous = db.execute("SELECT details FROM runs WHERE id=?", (states["character_design"]["current"],)).fetchone()

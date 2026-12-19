@@ -43,6 +43,8 @@ The default version 2 character plan creates `production/blocking.json`. Name on
 4. Fix motion at its source. Record a structured revision with `diagnosis.area` set to `pose`, `timing`, `art`, `rig`, `integration` or `camera`, and write the intended correction in `diagnosis.fix`. Request changes, repair the cause, and rerun the same route. The dashboard also accepts direct developer feedback.
 5. Approve only after replaying the action with normal input. Approval pins the reviewed assessment, playable and route. Carry the accepted poses, timing and camera into design and rigging. The game can evolve after approval. Changing the blocking specification or route requires a fresh approved run. Later capture and release checks still apply to the finished build.
 
+Use the [game interface workflow](GAME-INTERFACE-REVIEW.md) to review loading, opening, gameplay layout, menus and outcomes through the same project stages.
+
 ## Choose the tools suited to the GDD
 
 - Character illustration: use ImageGen or an external artist's editable drawing workflow. Preserve the actual source sheets, variants and prompts or other provenance. The tool verifies and presents the source artwork, but actual visual quality is reviewed by a person.

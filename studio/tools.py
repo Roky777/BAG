@@ -80,6 +80,8 @@ def capabilities():
     results["native_rig"] = {"available":importlib.util.find_spec("PIL") is not None,"path":None,"version":None,"message":"Weighted PNG meshes, browser animation and validation."}
     results["imagegen"] = {"available": None, "path": None, "version": None,
                            "message": "Provided by the AI host. Import original art if the host has no image tool."}
+    from .voiceover import voice_capabilities
+    results.update(voice_capabilities())
     return results
 
 
@@ -382,6 +384,16 @@ def execute_task(definition, root, scratch, submitted):
         return imported, {"evidence": "Artifact format checked at import. Creative review is separate."}
     if kind == "audio":
         outputs, report = audio_report(scratch, log, submitted["cue"][0])
+        if definition["workflow_id"] == "web-production":
+            from .production import load_spec
+            from .voiceover import verify_voiceover
+            source = root / "source"
+            plan = load_spec(source, "production/pipeline.json")
+            if plan.get("voiceover") is not None:
+                try:
+                    report["voiceover"] = verify_voiceover(source, plan["voiceover"])
+                except StudioError as exc:
+                    raise StageError(str(exc), imported + outputs, report) from exc
         return imported + outputs, report
     if kind.startswith("production_"):
         from .pipeline import execute_pipeline

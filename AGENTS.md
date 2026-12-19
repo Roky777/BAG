@@ -6,6 +6,10 @@ Create the project with `studioctl.py new` or the equivalent MCP command. Turn t
 
 ## Build and verify
 
+For a spoken or educational game, use [voiceover production](workflows/VOICEOVER.md) to render, audition and import versioned language-specific clips. Verify pronunciation independently and synchronize speech with the actual animated scene.
+
+Use the [game interface workflow](workflows/GAME-INTERFACE-REVIEW.md) to choose references and draw the actual opening, play area and transitions before UI production. Inspect the real loading, play, pause, result and retry evidence for the states the game uses. Keep the game UI original and designed around its mechanics.
+
 For each new web-production project, fill the generated motion_review plan using the [300-game animation study](research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md). Translate relevant observations into original action goals, visible criteria and real-input rehearsal routes. Review the timed sheets and normal-speed clips yourself before presenting the result.
 
 For a new character, start with the [production gates and tool choices](workflows/PROFESSIONAL-ANIMATION.md#production-gates). Pass the [playable blocking review](workflows/PRODUCTION-PIPELINE.md#playable-blocking) at gameplay scale before making finished character art or a production rig. Author the assessment yourself after playing and reviewing the saved run. For characters, follow [professional character production](workflows/PROFESSIONAL-ANIMATION.md) from the first drawings through the live game. Prepare an independent whole-character master, registered layers, action drawings, deformation rehearsal, motion cases and actual visual checks. Inspect and correct each pass before presenting a creative result to the developer.

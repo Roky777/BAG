@@ -62,6 +62,9 @@ def production_files(root):
         return data if isinstance(data, dict) else {}
 
     plan = read_object(include("production/pipeline.json", "tools"))
+    voiceover = plan.get("voiceover")
+    if isinstance(voiceover, dict):
+        include(voiceover.get("source"), "audio", "speech_generate")
     design = plan.get("design")
     if isinstance(design, dict) and design.get("kind") == "character" and plan.get("blocking"):
         blocking = read_object(include(plan["blocking"], "scene_blocking"))
@@ -265,7 +268,7 @@ def revise(studio, project, name, expected, content=None, *, scope="game", repla
         states = studio._rows(db, project)
         tasks = {"tools": ("character_design", "rig", "capture", "playtest"),
                  "art": ("character_design", "art"), "rig": ("rig",),
-                 "cinematics": ("capture",), "quality": ("playtest",),
+                 "cinematics": ("capture",), "quality": ("playtest",), "audio": ("audio",),
                  "animation_review": ("playtest",), "scene_blocking": ("prototype",),
                  "blocking_review": ()}
         if section == "quality":

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "provider": "azure",
+  "voices": {
+    "sparky": {
+      "azure": "en-US-AndrewMultilingualNeural",
+      "local": {"hi-IN": "Lekha", "en-IN": "Aman"}
+    }
+  },
+  "lines": [
+    {
+      "id": "welcome",
+      "speaker": "sparky",
+      "role": "dialogue",
+      "text": "Arre, tum aa gaye! Let's play!",
+      "segments": [
+        {"locale": "hi-IN", "text": "अरे, तुम आ गए!", "rate": 100, "pause_ms": 180},
+        {"locale": "en-IN", "text": "Let's play!", "rate": 100}
+      ]
+    },
+    {
+      "id": "word-map",
+      "speaker": "sparky",
+      "role": "word",
+      "text": "map",
+      "segments": [{"locale": "en-IN", "text": "map", "rate": 85}]
+    },
+    {
+      "id": "read-line",
+      "speaker": "sparky",
+      "role": "sentence",
+      "text": "The map is on the mat.",
+      "segments": [{"locale": "en-IN", "text": "The map is on the mat.", "rate": 85}]
+    }
+  ]
+}
