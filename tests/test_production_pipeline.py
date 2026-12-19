@@ -111,6 +111,7 @@ class ProductionPipelineTests(unittest.TestCase):
         web.mkdir(parents=True)
         destination=self.game/"characters"/"hero"
         destination.mkdir(parents=True)
+        (web/"review.json").write_text('{"pose_targets":[]}')
         for name in ("character.json","character.atlas","character.png"):
             (web/name).write_bytes(b"authored fixture")
             (destination/name).write_bytes(b"authored fixture")
@@ -173,6 +174,67 @@ class ProductionPipelineTests(unittest.TestCase):
         route.write_text('{"steps":[{"action":"wait","ms":100}]}')
         with self.assertRaisesRegex(StudioError, "Motion rehearsal routes changed"):
             self.studio.run_task("pipeline", "playtest")
+
+    def test_production_pose_targets_are_fixed_at_design(self):
+        from PIL import Image
+        from studio.character_production import approved_poses, validate_recipe, verify_pose_targets
+        self.plan.update(animation_quality="production",
+                         character_production={"representation": "layered_2d", "art_editor": "Krita",
+                                               "art_source": "hero.ora", "runtime": "Rigby2D"})
+        self.plan["design"]["kind"] = "character"
+        self.plan["animation"]["method"] = "rigby"
+        self.plan["motion_review"] = {"cases": [{"id": "climb", "clip": "climb",
+            "criteria": {"silhouette": "Face the wall", "timing": "Pull then settle",
+                         "transitions": "Shift weight to feet", "acting": "Eyes lead the reach",
+                         "contact": "Hand stays on the hold"}, "contacts": ["near_hand"]}]}
+        (self.source / "hero.ora").write_bytes(b"editable fixture")
+        frames = [{"time": 0, "pose": "reach", "target_image": "reach.png"},
+                  {"time": .2, "pose": "pull", "target_image": "pull.png"}]
+        for index, frame in enumerate(frames):
+            art = Image.new("RGBA", (32,32))
+            art.paste("orange", (index+2,2,12,20))
+            art.save(self.source / frame["target_image"])
+        character = {"actions": [{"clip": "climb", "intent": "Look up and pull", "phases": frames}]}
+        validate_recipe(self.plan)
+        with self.assertRaisesRegex(StudioError, "Install or configure"):
+            validate_recipe(self.plan, {"rigby2d": {"available": False}})
+        approved = approved_poses(self.source, self.plan, character)
+        review = {"pose_targets": [{"clip": "climb", "time": phase["time"], "image": phase["target_image"]}
+                                   for phase in frames]}
+        verify_pose_targets(self.source, approved, review)
+        review["pose_targets"][1]["image"] = "reach.png"
+        with self.assertRaisesRegex(StudioError, "missing approved pose targets"):
+            verify_pose_targets(self.source, approved, review)
+
+    def test_production_contact_route_and_visual_review_are_separate_gates(self):
+        from studio.character_production import verify_visual_assessment
+        from studio.motion_review import rehearsal_routes
+        self.plan["animation_quality"] = "production"
+        self.plan["design"]["kind"] = "character"
+        review = {"cases": [{"id": "grab", "route": "normal", "contacts": ["near_hand"]}]}
+        path = self.source/"production/future-route.json"
+        steps = [{"action": "key_down", "key": "Space"}, {"action": "motion_samples", "case": "grab"}]
+        path.write_text(json.dumps({"steps": steps}))
+        with self.assertRaisesRegex(StudioError, "Add live contact assertions"):
+            list(rehearsal_routes(self.source, self.plan, review))
+        steps.append({"action": "assert_contacts", "channel": "near_hand", "min_samples": 4})
+        path.write_text(json.dumps({"steps": steps}))
+        self.assertEqual(len(list(rehearsal_routes(self.source, self.plan, review))), 1)
+        observed = [{"samples": [{"case": "grab", "frames": [{"elapsed_ms": 120}]}]}]
+        criteria = {"grab": ["acting"]}
+        assessment = {"run": "old", "cases": [{"case": "grab", "decision": "pass",
+                      "elapsed_ms": 120, "findings": {"acting": "Gaze leads the reach."}}]}
+        file = self.source/"production/animation-assessment.json"
+        file.write_text(json.dumps(assessment))
+        with self.assertRaisesRegex(StudioError, "exact capture run"):
+            verify_visual_assessment(self.source, "current", observed, criteria)
+        assessment["run"] = "current"
+        file.write_text(json.dumps(assessment))
+        verify_visual_assessment(self.source, "current", observed, criteria)
+        assessment["cases"][0]["decision"] = "changes"
+        file.write_text(json.dumps(assessment))
+        with self.assertRaisesRegex(StudioError, "Fix and recapture"):
+            verify_visual_assessment(self.source, "current", observed, criteria)
 
     def test_legacy_reference_workflow_kept(self):
         self.studio.start_project("legacy", "Legacy", "Original demo.", "web-2d")

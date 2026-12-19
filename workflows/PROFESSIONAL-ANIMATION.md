@@ -1,6 +1,27 @@
 # Professional character production
 
-Use this workflow for every new character production, from a shape mascot to a quadruped or humanoid. New BAG projects select the professional review contract in production/pipeline.json. Older projects retain their existing review contract until migrated. The agent owns the creative and technical corrections before asking the developer to judge the result.
+Use this workflow for every new character production, from a shape mascot to a quadruped or humanoid. New BAG projects select the production review contract in production/pipeline.json. Older projects retain their existing review contract until migrated. The agent owns the creative and technical corrections before asking the developer to judge the result.
+
+## Production gates
+
+New JavaScript projects set `animation_quality` to `production`. Complete the character recipe before the design review. Use the following sequence for a fresh project.
+
+| Gate | Choose and use | Evidence required before moving on |
+|---|---|---|
+| Design and acting | Storyboard the action in the game's camera. Use ImageGen for original exploration when the host offers it. Resolve identity, turnaround, limb overlaps and expressions in Krita or another layered editor. For 3D, resolve anatomy and range of motion in Blender. | Editable art source and at least two independent pose drawings for every required action. Include a view that shows where the character is going and what they touch. |
+| Rig and deformation | Use Rigby2D for layered 2D in the browser, or Spine when the activated editor is available. Use Blender for a 3D mesh and GLB. Use OpenToonz or Synfig for authored sequences or effects when the scene calls for them. | Keep the rig editable, stress the extremes, check silhouette, layer order, joint overlap and transition shape. Rigby2D compares the export to the approved drawings and runs its existing motion and mesh checks. |
+| Gameplay integration | Use the chosen runtime in the browser. Choose world-space hand, foot and prop targets from the actual level. Drive effects, sound and expression from gameplay events. | The packaged rig must exactly match the checked export. Drive the game in Chrome with the normal controls and observe every planned action. Require both a contact assertion where an anchor should hold and a visual assessment of weight, silhouette, timing and acting. |
+| Review and release | Inspect each captured action at the proper camera scale and in close-up. Locate failures by route, action and timestamp. | A completed visual assessment on the exact capture. Fix failed cases at their source, re-export if needed, and recapture. Release checks the capture and playtest against the current game. |
+
+For a fresh platformer first prove one difficult action in a small test room. For a climb, block a grip, pull, release and recover with the actual ledge dimensions before animating the full move set. For a run, use references that show the feet and the direction of travel. Key the support foot, body fall and push-off, then the swing and arm counter-motion. For acting, pose the gaze and body intention first and layer the blink, brow, mouth and secondary motion around the action.
+
+In `production/pipeline.json`, set `character_production.representation` to `layered_2d` or `mesh_3d`. Record the actual `art_editor`, editable `art_source` and browser `runtime`. Set `animation.method` to `rigby`, `spine` or `native_rig` for layered 2D, or `blender` for 3D. BAG checks the selected adapter and the availability of Node, Chrome and FFmpeg. Use `python3 studioctl.py doctor` to see what can run on the current machine. The art editor field records the authoring handoff. For environment-only designs, set `design.kind` to `environment`.
+
+For each required clip, add at least two `target_image` paths to ordered phases in the character design file. Use transparent PNG or WebP originals and meaningful times, such as a load and a pull-through. The design gate fingerprints the editable source and every approved drawing. On Rigby2D, add those same images and times to `review.pose_targets` before running `rigby_author` and importing the exported bundle. Other editors use the exact-export, independent browser and visual review gates. Their pipelines do not currently perform the Rigby2D pose-image comparison.
+
+Tie each `motion_review.cases` entry to its `clip`. Include observable `silhouette`, `timing`, `transitions` and `acting` criteria. If the action has holds or support, add the `contact` criterion and a `contacts` array of actual channel names. Add an `assert_contacts` step with at least four observations per channel to its keyboard or pointer route. Explain any contact-free action in `contact_exemption`. See [in-game contact checks](ANIMATION-REVIEW.md#check-contacts-in-the-game).
+
+The capture stage provides an assessment template filled with the capture ID, each case and the captured timestamps. Save the completed file as `production/animation-assessment.json` before approval. Use a measured timestamp for each case and write what the reviewer sees for each criterion. When any criterion fails, request changes with that evidence, correct the animation or geometry and use a new capture. A numeric check can identify a problem with contact or a mesh. The visual assessment is where the reviewer judges the action's direction, performance and weight.
 
 ## 1. Establish the character and motion target
 

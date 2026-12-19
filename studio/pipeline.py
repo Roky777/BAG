@@ -19,7 +19,7 @@ def selected_plan(source):
     from .production import load_spec, require, ident
     spec = load_spec(source,"production/pipeline.json")
     require(spec.get("version")==1,"Production pipeline version must be 1.")
-    require(spec.get("animation_quality", "legacy") in {"professional", "legacy"},
+    require(spec.get("animation_quality", "legacy") in {"production", "professional", "legacy"},
             "Choose the animation quality workflow.")
     for key in ("art_direction","reference_qualities","target_devices"):
         require(isinstance(spec.get(key),str) and bool(spec[key].strip()),"Describe "+key+" in the production plan.")
@@ -69,6 +69,8 @@ def selected_plan(source):
     require(len({scene["name"] for scene in cinematics})==len(cinematics),"Cinematic names must be unique.")
     from .motion_review import motion_review_plan
     motion_review_plan(spec)
+    from .character_production import validate_recipe
+    validate_recipe(spec)
     return spec
 
 
@@ -82,6 +84,10 @@ def design_fingerprint(source):
         design_source = load_spec(source,design["source"])
         subset["design_files"] = [read_digest(local_file(source,path)) for path in
                                   [design["source"],design_source.get("model_sheet"),design_source.get("pose_sheet")]]
+        from .character_production import enabled, approved_poses
+        if enabled(plan):
+            subset["character_production"] = plan["character_production"]
+            subset["approved_poses"] = approved_poses(source, plan, design_source)
         if design_source.get("registration") is not None:
             from .art_registration import registration_inputs
             master, layers = registration_inputs(source, design_source["registration"])
@@ -125,7 +131,7 @@ def verify_animation_integration(game,motion,work):
     method=motion["method"]
     if method=="rigby":
         folder=work/"web"
-        required=[p for p in folder.iterdir() if p.suffix in {".json",".atlas",".png"}]
+        required=[folder/"character.json", folder/"character.atlas", *sorted(folder.glob("*.png"))]
     elif method=="native_rig":
         folder=work/"rig"
         required=[folder/"rig.json",*sorted((folder/"textures").glob("*.png"))]
@@ -139,13 +145,25 @@ def verify_animation_integration(game,motion,work):
     target=PurePosixPath(motion["integration"])
     checks=[]
     for authored in required:
+        if not authored.is_file():
+            raise StudioError("Missing animation export: " + authored.name)
         relative=(target/authored.relative_to(folder).as_posix()).as_posix()
         actual=package.get(relative)
-        checks.append({"id":"integration_"+authored.stem,"passed":bool(actual and read_digest(actual)==read_digest(authored)),
-                       "detail":relative})
+        digest = read_digest(authored)
+        checks.append({"id":"integration_"+authored.stem,"passed":bool(actual and read_digest(actual)==digest),
+                       "detail":relative, "digest":digest})
     if not checks:
         raise StudioError("The selected editor produced no runtime assets to verify.")
     return checks
+
+
+def require_reviewed_runtime(game, checks):
+    from .web import game_files
+    from .runner import read_digest
+    package = {relative.as_posix(): path for path,relative in game_files(game)}
+    if not checks or any(not check.get("passed") or check["detail"] not in package
+                         or read_digest(package[check["detail"]]) != check.get("digest") for check in checks):
+        raise StudioError("The packaged character changed since rig review. Rerun and review rig.")
 
 
 def execute_pipeline(kind, root, scratch, log):
@@ -153,6 +171,7 @@ def execute_pipeline(kind, root, scratch, log):
     from .character import character_review
     from .animation_editors import rigby_author, blender_author
     from .web import execute_web
+    from .character_production import enabled, approved_poses, handoff, validate_recipe, verify_pose_targets
     source=root/"source"
     game=source/"game"
     plan=selected_plan(source)
@@ -164,17 +183,34 @@ def execute_pipeline(kind, root, scratch, log):
         if review is not None:
             outputs.append(("motion_review_plan", "Reference-informed motion targets.json", "report",
                             record(scratch, "motion-review-plan.json", review)))
+        available = capabilities()
+        validate_recipe(plan, available)
         report["design_fingerprint"]=design_fingerprint(source)
         design=plan["design"]
         if design["kind"]=="character":
             character_spec=load_spec(source,design["source"])
-            if plan.get("animation_quality") == "professional":
+            if plan.get("animation_quality") in {"professional", "production"}:
                 from .production import require
                 from .character import professional_actions
-                require(isinstance(character_spec.get("registration"), dict),
-                        "Professional character production requires a registered layered master. See workflows/PROFESSIONAL-ANIMATION.md.")
+                if not enabled(plan) or plan["character_production"]["representation"] == "layered_2d":
+                    require(isinstance(character_spec.get("registration"), dict),
+                            "Layered character production requires a registered master. See workflows/PROFESSIONAL-ANIMATION.md.")
                 professional_actions(character_spec)
-            outputs,detail=character_review(source,character_spec,scratch,log)
+            if enabled(plan):
+                approved = approved_poses(source, plan, character_spec)
+                outputs.append(("tool_handoff", "Character production handoff.json", "report",
+                                record(scratch, "character-handoff.json", handoff(source, root.name, plan))))
+                outputs.append(("approved_action_poses", "Independent action targets.json", "report",
+                                record(scratch, "approved-action-poses.json", approved)))
+                for index, target in enumerate(approved["targets"]):
+                    path = local_file(source, target["image"])
+                    outputs.append(("action_pose", f'{index+1:02d} {target["clip"]} — {target["time"]}s{path.suffix}',
+                                    "image", path))
+            try:
+                files,detail=character_review(source,character_spec,scratch,log)
+            except StageError as exc:
+                raise StageError(str(exc), outputs + exc.outputs, report | exc.report) from exc
+            outputs.extend(files)
             report.update(detail)
         else:
             board=local_file(source,design["source"],{".png",".webp",".jpg",".jpeg"})
@@ -184,8 +220,8 @@ def execute_pipeline(kind, root, scratch, log):
             outputs.append(("design_board","Visual development board"+board.suffix,"image",board))
         plan_path=record(scratch,"pipeline-plan.json",plan)
         outputs.append(("production_plan","Selected production pipeline.json","report",plan_path))
-        available=record(scratch,"tool-capabilities.json",capabilities())
-        outputs.append(("tool_capabilities","Tool availability.json","report",available))
+        tool_report=record(scratch,"tool-capabilities.json",available)
+        outputs.append(("tool_capabilities","Tool availability.json","report",tool_report))
         return outputs,report
     if kind=="production_animation":
         motion=plan["animation"]
@@ -194,10 +230,11 @@ def execute_pipeline(kind, root, scratch, log):
             work=scratch/"authoring"
             work.mkdir()
             specification=load_spec(source,motion["source"])
-            if method == "rigby" and plan.get("animation_quality") == "professional" and plan["design"]["kind"] == "character":
+            if method == "rigby" and plan.get("animation_quality") in {"professional", "production"} and plan["design"]["kind"] == "character":
                 from .production import require
                 from .character import professional_actions
-                actions = professional_actions(load_spec(source,plan["design"]["source"]))
+                character = load_spec(source,plan["design"]["source"])
+                actions = professional_actions(character)
                 review=specification.get("review", {})
                 require(isinstance(review, dict) and isinstance(review.get("motion"), list) and review["motion"],
                         "Author project-specific motion tests for the hero rig before production. See workflows/PROFESSIONAL-ANIMATION.md.")
@@ -207,6 +244,8 @@ def execute_pipeline(kind, root, scratch, log):
                     covered = {item.get("clip") for item in review[category]
                                if isinstance(item, dict) and isinstance(item.get("clip"), str)}
                     require(actions <= covered, "Missing " + category + " review for planned clips: " + ", ".join(sorted(actions-covered)))
+                if enabled(plan):
+                    verify_pose_targets(source, approved_poses(source, plan, character), review)
             adapter={"rigby":rigby_author,"native_rig":render_rig,"blender":blender_author,"spine":spine_export}[method]
             if method=="blender" and specification.get("source"):
                 adapter=blender_export
@@ -273,11 +312,21 @@ def execute_pipeline(kind, root, scratch, log):
                     raise StageError(str(exc), outputs + exc.outputs, report | detail | exc.report) from exc
                 outputs.extend((role, route["name"] + " — " + name, kind, path)
                                for role, name, kind, path in artifacts)
-                results.append({"route": route["name"], "samples": result["motion_samples"]})
+                results.append({"route": route["name"], "samples": result["motion_samples"], "checks": result["checks"]})
             if route_fingerprint(source) != motion_fingerprint:
                 raise StageError("Motion rehearsal routes changed during capture. Rerun capture.", outputs, report | detail)
             report["motion_route_fingerprint"] = motion_fingerprint
             report["motion_rehearsal"] = results
+            if enabled(plan):
+                criteria = {case["id"]: list(case["criteria"]) for case in review["cases"]}
+                report["visual_assessment_criteria"] = criteria
+                form = {"run": scratch.name, "cases": [
+                    {"case": sequence["case"], "decision": "", "elapsed_ms": sequence["frames"][0]["elapsed_ms"],
+                     "findings": {name: "" for name in criteria[sequence["case"]]}}
+                    for group in results for sequence in group["samples"]
+                ]}
+                outputs.append(("visual_assessment_form", "Animation assessment template.json", "report",
+                                record(scratch, "animation-assessment-template.json", form)))
             outputs.append(("motion_review", "Motion rehearsal and criteria.json", "report",
                             record(scratch, "motion-rehearsal.json", review | {"results": results})))
         return outputs, report | detail

@@ -62,6 +62,10 @@ def production_files(root):
         return data if isinstance(data, dict) else {}
 
     plan = read_object(include("production/pipeline.json", "tools"))
+    recipe = plan.get("character_production")
+    if isinstance(recipe, dict) and plan.get("animation_quality") == "production":
+        include(recipe.get("art_source"), "art")
+        include("production/animation-assessment.json", "animation_review")
     for role, section, dependencies in (
         ("design", "art", ("model_sheet", "pose_sheet")),
         ("animation", "rig", ("source", "rig")),
@@ -73,6 +77,12 @@ def production_files(root):
             source_name = entry.get("source")
             if role == "design" and entry.get("kind") == "character":
                 include(source_name, section, "character_review")
+                actions = spec.get("actions")
+                for action in actions if isinstance(actions, list) else ():
+                    phases = action.get("phases") if isinstance(action, dict) else None
+                    for phase in phases if isinstance(phases, list) else ():
+                        if isinstance(phase, dict):
+                            include(phase.get("target_image"), section)
             if role == "animation":
                 operation = {"rigby": "rigby_author", "native_rig": "render_rig",
                              "blender": "blender_export" if spec.get("source") else "blender_author",
@@ -250,7 +260,8 @@ def revise(studio, project, name, expected, content=None, *, scope="game", repla
         states = studio._rows(db, project)
         tasks = {"tools": ("character_design", "rig", "capture", "playtest"),
                  "art": ("character_design", "art"), "rig": ("rig",),
-                 "cinematics": ("capture",), "quality": ("playtest",)}
+                 "cinematics": ("capture",), "quality": ("playtest",),
+                 "animation_review": ("playtest",)}
         if section == "quality":
             plan = json.loads((root / "source/production/pipeline.json").read_text())
             if isinstance(plan.get("motion_review"), dict) and plan["motion_review"].get("cases"):

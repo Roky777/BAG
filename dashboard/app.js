@@ -297,7 +297,7 @@ async function loadWorkbench(reload = true) {
 function sectionFiles(section) {
   return (workInfo?.files ?? []).filter(file => {
     if (file.scope === "production") {
-      return file.section === section || (section === "animation" && file.section === "rig");
+      return file.section === section || (section === "animation" && ["rig", "animation_review"].includes(file.section));
     }
     const suffix = file.path.split(".").at(-1).toLowerCase();
     if (section === "scene") return file.mode === "text";

@@ -39,7 +39,7 @@
         "prototype"
       ],
       "review": true,
-      "instructions": "Choose animation and asset authoring tools suited to the GDD. Create the model sheet and key poses, or a visual development board for a game without a character. Run this task to execute the actual design review and inspect the rendered evidence before rigging."
+      "instructions": "Choose animation and asset authoring tools suited to the GDD. Create the editable master and at least two independent targets for each required action when using the production character workflow. Include a side or rear view when the gameplay calls for it. For an environment-led game, create a visual development board. Run this task to execute the actual design review and inspect the rendered evidence before rigging."
     },
     {
       "id": "art",
@@ -127,7 +127,7 @@
         "audio"
       ],
       "review": true,
-      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant references from the 300-game study and run the planned motion rehearsal routes. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
+      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant references from the 300-game study and run the planned motion rehearsal routes. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Before approving a production character capture, record findings against each observed case and measured timestamp in production/animation-assessment.json. Use the generated form. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
     },
     {
       "id": "playtest",

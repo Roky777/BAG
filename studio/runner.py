@@ -381,6 +381,13 @@ class Studio:
                 previous = db.execute("SELECT details FROM runs WHERE id=?", (states["character_design"]["current"],)).fetchone()
                 if not previous or json.loads(previous["details"]).get("design_fingerprint") != design_fingerprint(game.parent):
                     raise StudioError("The approved design or animation method changed. Rerun and review character_design.")
+            if info["workflow"] == "web-production" and task in {"capture", "playtest", "release"}:
+                from .character_production import enabled
+                from .pipeline import require_reviewed_runtime, selected_plan
+                if enabled(selected_plan(game.parent)):
+                    rig_run = db.execute("SELECT details FROM runs WHERE id=?", (states["rig"]["current"],)).fetchone()
+                    checks = json.loads(rig_run["details"]).get("integration_checks") if rig_run else None
+                    require_reviewed_runtime(game, checks)
             fingerprint = None
             if info["workflow"] == "web-production" and task in {"capture","playtest","release"}:
                 from .pipeline import game_fingerprint
@@ -394,6 +401,11 @@ class Studio:
                 from .pipeline import cinematic_fingerprint, selected_plan, route_fingerprint
                 capture_run=db.execute("SELECT details FROM runs WHERE id=?", (states["capture"]["current"],)).fetchone()
                 capture_details = json.loads(capture_run["details"])
+                if "visual_assessment_criteria" in capture_details:
+                    from .character_production import verify_visual_assessment
+                    verify_visual_assessment(game.parent, states["capture"]["current"],
+                                             capture_details["motion_rehearsal"],
+                                             capture_details["visual_assessment_criteria"])
                 if selected_plan(game.parent).get("motion_review") is not None:
                     if capture_details.get("motion_route_fingerprint") != route_fingerprint(game.parent):
                         raise StudioError("Motion rehearsal routes changed. Rerun and review capture.")
@@ -486,6 +498,13 @@ class Studio:
             if artifact and not db.execute("SELECT 1 FROM artifacts WHERE id=? AND project=? AND run=?",
                                            (artifact, project, run)).fetchone():
                 raise StudioError("Choose an artifact from this run.")
+            if task == "capture" and decision == "approve":
+                details = json.loads(db.execute("SELECT details FROM runs WHERE id=?", (run,)).fetchone()["details"])
+                if "visual_assessment_criteria" in details:
+                    from .character_production import verify_visual_assessment
+                    source = self.home / "projects" / project / "source"
+                    verify_visual_assessment(source, run, details["motion_rehearsal"],
+                                             details["visual_assessment_criteria"])
             db.execute("INSERT INTO reviews VALUES (?,?,?,?,?,?,?,?,?,?)",
                        (uuid.uuid4().hex, project, task, run, decision, reviewer.strip(), note.strip(),
                         artifact, seconds, now()))

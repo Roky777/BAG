@@ -218,7 +218,7 @@ def rigby_review_settings(spec, inspection, exported):
         result["motion"] = cases
     if "pose_targets" in review:
         targets = review["pose_targets"]
-        require(isinstance(targets, list) and 1 <= len(targets) <= 30, "Provide 1–30 independent pose targets.")
+        require(isinstance(targets, list) and 1 <= len(targets) <= 60, "Provide 1–60 independent pose targets.")
         ids = set()
         for item in targets:
             require(isinstance(item, dict), "Every pose target must be an object.")

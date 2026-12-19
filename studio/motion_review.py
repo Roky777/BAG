@@ -60,7 +60,15 @@ def rehearsal_routes(source, plan, review):
         steps = spec.get("steps")
         require(isinstance(steps, list) and all(isinstance(step, dict) for step in steps),
                 "Provide browser route steps for motion rehearsal.")
-        expected = {case["id"] for case in review["cases"] if case["route"] == route["name"]}
+        expected = {case["id"]: case for case in review["cases"] if case["route"] == route["name"]}
+        from .character_production import enabled
+        if enabled(plan):
+            channels = {step.get("channel") for step in steps if step.get("action") == "assert_contacts"
+                        and isinstance(step.get("channel"), str) and type(step.get("min_samples")) is int
+                        and step["min_samples"] >= 4}
+            required = {channel for case in expected.values() for channel in case.get("contacts", [])}
+            require(required <= channels, "Add live contact assertions for " + ", ".join(sorted(required - channels))
+                    + " in route " + route["name"] + ".")
         samples = set()
         has_input = False
         for step in steps:
@@ -71,5 +79,5 @@ def rehearsal_routes(source, plan, review):
                 require(has_input and isinstance(name, str) and name in expected and name not in samples,
                         "Record each motion case once after actual browser input.")
                 samples.add(name)
-        require(samples == expected, "Missing motion_samples in route " + route["name"] + ".")
+        require(samples == set(expected), "Missing motion_samples in route " + route["name"] + ".")
         yield route, spec

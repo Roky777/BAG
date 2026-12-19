@@ -1,6 +1,12 @@
 {
   "version": 1,
-  "animation_quality": "professional",
+  "animation_quality": "production",
+  "character_production": {
+    "representation": "layered_2d",
+    "art_editor": "",
+    "art_source": "production/hero.ora",
+    "runtime": "Rigby2D WebGL"
+  },
   "art_direction": "",
   "reference_qualities": "",
   "target_devices": "",
