@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 .godot/
 .DS_Store
+
+.tools/
+node_modules/

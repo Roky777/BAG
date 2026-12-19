@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Rigby2D character animation review</title>
+<style>body{margin:0;background:#151e2c;color:#f3ebdf;font:18px system-ui}canvas{display:block;width:100vw;height:100vh;object-fit:contain}header{position:absolute;top:25px;left:30px;font-weight:700;font-size:24px}footer{position:absolute;bottom:24px;left:30px}button{margin-left:10px;padding:7px 12px}</style>
+<canvas width="960" height="540"></canvas><header>Rigby2D · live skeletal animation</header><footer><span id="clip"></span><span id="controls"></span></footer>
+<script type="module">
+import {loadCharacter} from "./runtime.mjs";
+const character=await loadCharacter(document.querySelector("canvas")),clips=character.skeleton.animations;
+const points=character.pose.quads(character.skeleton).flatMap(q=>q.positions);
+const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+const camera={x:(bounds[0]+bounds[2])/2,y:(bounds[1]+bounds[3])/2,zoom:Math.min(600/(bounds[2]-bounds[0]),365/(bounds[3]-bounds[1]))};
+const label=document.querySelector("#clip");
+let automatic=true,current=clips[0].name;
+character.play(current,true,0);
+for(const clip of clips){const button=document.createElement("button");button.textContent=clip.name;button.onclick=()=>{automatic=true;current=clip.name;character.play(current,true,.2);};document.querySelector("#controls").appendChild(button);}
+function sample(name,time){character.sample(name,time);label.textContent=name+"  "+time.toFixed(2)+"s";return character.draw(camera);}
+function frame(mode,time){for(const clip of clips){if(time<=clip.duration){sample(clip.name,time);return;}time-=clip.duration;}sample(clips.at(-1).name,clips.at(-1).duration);}
+function check(){
+ let finite=true, motion=0, draws=0;
+ for(const clip of clips){
+  character.sample(clip.name,0);
+  const start=character.pose.quads(character.skeleton).flatMap(q=>q.positions);
+  for(let i=0;i<=10;i++){
+   draws+=sample(clip.name,clip.duration*i/10);
+   const next=character.pose.quads(character.skeleton).flatMap(q=>q.positions);
+   finite&&=next.every(p=>p.every(Number.isFinite));
+   for(let j=0;j<Math.min(start.length,next.length);j++)motion=Math.max(motion,Math.hypot(next[j][0]-start[j][0],next[j][1]-start[j][1]));
+  }
+ }
+ character.play(clips[0].name,true,0);character.update(.1);
+ character.play(clips.at(-1).name,true,.2);character.update(.1);
+ const blend=character.pose.quads(character.skeleton).flatMap(q=>q.positions).every(p=>p.every(Number.isFinite));
+ sample(clips[0].name,clips[0].duration*.5);
+ return {checks:[{id:"webgl_draw",passed:draws>0},{id:"finite_mesh_motion",passed:finite&&motion>.001},...(clips.length>1?[{id:"crossfade",passed:blend}]:[])],motion,draws,clips:clips.map(c=>c.name)};
+}
+let last=performance.now();
+function tick(now){if(automatic){character.update(Math.min(.05,(now-last)/1000));character.draw(camera);label.textContent=current;}last=now;requestAnimationFrame(tick);}
+window.gameToolkit={ready:true,check:()=>{automatic=false;return check()},frame:(mode,t)=>{automatic=false;frame(mode,t)},observe:()=>({clips:clips.map(c=>c.name)})};
+requestAnimationFrame(tick);
+</script></html>

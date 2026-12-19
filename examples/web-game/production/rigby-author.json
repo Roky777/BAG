@@ -1,0 +1,12 @@
+{
+  "rig": "production/courier-rig.json",
+  "edits": [
+    {"op":"set_bone_key","animation":"reach","bone":"arm","channel":"rotate","time":0,"value":-28.6479,"curve":"easeInOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"arm","channel":"rotate","time":0.25,"value":42.9718,"curve":"easeOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"arm","channel":"rotate","time":0.6,"value":97.4028,"curve":"easeInOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"scarf","channel":"rotate","time":0,"value":0,"curve":"easeInOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"scarf","channel":"rotate","time":0.35,"value":-17,"curve":"easeOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"scarf","channel":"rotate","time":0.76,"value":9,"curve":"easeInOut"},
+    {"op":"set_bone_key","animation":"reach","bone":"scarf","channel":"rotate","time":1,"value":0,"curve":"easeInOut"}
+  ]
+}

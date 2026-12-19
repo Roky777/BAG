@@ -86,7 +86,7 @@
       "dependencies": [
         "art"
       ],
-      "instructions": "Execute the selected native rig, Blender or Spine adapter when that technique is chosen. For drawn or custom animation, inspect the actual in-game animated artwork. Run the browser pose checks and review contact, acting and transitions before advancing.",
+      "instructions": "Execute the selected Rigby2D, Blender, Spine or native skeletal rig adapter when that technique is chosen. For non-character procedural motion, inspect the actual game implementation. Character pose sheets are visual-development reference. Run the browser pose checks and review contact, acting and transitions before advancing.",
       "review": true
     },
     {

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from studio.runner import Studio, StudioError, now
-from studio.pipeline import design_fingerprint, game_fingerprint, route_fingerprint, selected_plan
+from studio.pipeline import design_fingerprint, game_fingerprint, route_fingerprint, selected_plan, verify_animation_integration
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,6 +80,27 @@ class ProductionPipelineTests(unittest.TestCase):
         route.write_text('{"steps":[{"action":"assert_text","selector":"#state","text":"changed"}]}')
         with self.assertRaisesRegex(StudioError,"independent test routes changed"):
             self.studio.run_task("pipeline","release")
+
+    def test_character_plan_requires_editable_rig(self):
+        self.plan["design"]["kind"]="character"
+        self.plan["animation"]["method"]="drawn"
+        self.write_plan()
+        with self.assertRaisesRegex(StudioError,"editable skeletal rig"):
+            selected_plan(self.source)
+
+    def test_export_must_match_packaged_game_assets(self):
+        work=self.source/"export"
+        web=work/"web"
+        web.mkdir(parents=True)
+        destination=self.game/"characters"/"hero"
+        destination.mkdir(parents=True)
+        for name in ("character.json","character.atlas","character.png"):
+            (web/name).write_bytes(b"authored fixture")
+            (destination/name).write_bytes(b"authored fixture")
+        motion={"method":"rigby","integration":"characters/hero"}
+        self.assertTrue(all(c["passed"] for c in verify_animation_integration(self.game,motion,work)))
+        (destination/"character.json").write_bytes(b"stale fixture")
+        self.assertTrue(any(not c["passed"] for c in verify_animation_integration(self.game,motion,work)))
 
     def test_legacy_reference_workflow_kept(self):
         self.studio.start_project("legacy", "Legacy", "Original demo.", "web-2d")

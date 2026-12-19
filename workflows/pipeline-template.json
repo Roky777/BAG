@@ -9,9 +9,10 @@
     "source": "production/character-plan.json"
   },
   "animation": {
-    "method": "native_rig",
+    "method": "rigby",
     "reason": "",
-    "source": "production/character-rig.json",
+    "source": "production/rigby-author.json",
+    "integration": "characters/hero",
     "checks": ["weighted_mesh", "reach", "recovery"]
   },
   "persistence": "not_applicable",

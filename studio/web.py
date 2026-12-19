@@ -43,7 +43,7 @@ def game_files(game):
             file = Path(current) / name
             if name.startswith(".") or file.is_symlink() or name == "toolkit.json":
                 continue
-            if file.suffix.lower() in {".html",".js",".mjs",".css",".json",".png",".webp",".jpg",".jpeg",
+            if file.name.startswith(("LICENSE","NOTICE","THIRD_PARTY_NOTICES")) or file.suffix.lower() in {".html",".js",".mjs",".css",".json",".png",".webp",".jpg",".jpeg",
                     ".svg",".avif",".ico",".wav",".mp3",".ogg",".woff",".woff2",".ttf",".wasm",".map",".webmanifest",".mp4",".webm",".atlas",".ktx2",".bin",".dat"}:
                 yield file, file.relative_to(source)
 

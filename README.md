@@ -35,6 +35,10 @@ New projects use the [production pipeline](workflows/PRODUCTION-PIPELINE.md) and
 
 Projects, logs, revisions, and artifacts are in `.studio/` by default. Use `--home /path/to/workspace` before the subcommand to choose another location. The browser preview runs on a separate loopback origin, and the release task produces a ZIP for static hosting. Existing Godot projects can still be reopened through their original workflow. [Legacy Godot integration](workflows/GODOT.md)
 
+## Free animation tools
+
+Install the pinned Rigby2D CLI, AutoRig, AI MCP server and browser runtime dependencies with `python3 scripts/setup_rigby.py`. Blender LTS is the free 3D/2.5D authoring option. See [free animation toolchain](workflows/FREE-ANIMATION-TOOLS.md) for actual rigging, editable source, authored animation, and live-game export.
+
 ## Character visual development
 
 [Pip design exercise](examples/character-development/README.md) includes an original model sheet, six key action drawings and a structured character plan. The character review operation records the art and renders it at target game size before rigging. The Skyline Relay native rig is a technical demonstration of weighted meshes.

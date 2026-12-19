@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Blender animation in the browser</title>
+<style>body{margin:0;background:#151e2c;color:#f3ebdf;font:18px system-ui}canvas{display:block;width:100vw;height:100vh;object-fit:contain}header,footer{position:absolute;left:30px}header{top:25px;font-weight:700;font-size:24px}footer{bottom:24px}button{margin-left:10px;padding:7px 12px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js"}}</script>
+<canvas width="960" height="540"></canvas><header>Blender · animated glTF</header><footer id="controls"></footer>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "./vendor/examples/jsm/loaders/GLTFLoader.js";
+const canvas=document.querySelector("canvas"),renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(960,540,false);renderer.setClearColor(0x151e2c);
+const scene=new THREE.Scene(),group=new THREE.Group(),asset=await new GLTFLoader().loadAsync("./character.glb");
+group.add(asset.scene);group.rotation.x=Math.PI/2;scene.add(group);
+scene.add(new THREE.HemisphereLight(0xffffff,0x506070,1.2));
+const mixer=new THREE.AnimationMixer(asset.scene),clips=asset.animations;
+const bones=[];asset.scene.traverse(n=>{if(n.isBone)bones.push(n);});
+let current=null,auto=true;
+function play(clip,fade=.18,loop=true){const action=mixer.clipAction(clip);action.reset().setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);action.clampWhenFinished=!loop;action.play();if(current&&current!==action)current.crossFadeTo(action,fade,false);current=action;}
+for(const clip of clips){const b=document.createElement("button");b.textContent=clip.name;b.onclick=()=>{auto=true;play(clip)};document.querySelector("footer").appendChild(b);}
+const box=new THREE.Box3().setFromObject(group),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+const h=Math.max(size.y,size.x*540/960,.25)*1.65, w=h*960/540,camera=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,.01,100);
+camera.position.set(center.x,center.y,center.z+10);camera.lookAt(center);
+function render(){renderer.render(scene,camera);}
+function sample(clip,time){mixer.stopAllAction();current=null;play(clip,0,false);current.time=Math.min(clip.duration,time);mixer.update(0);render();}
+function frame(mode,t){for(const clip of clips){if(t<=clip.duration){sample(clip,t);return;}t-=clip.duration;}sample(clips.at(-1),clips.at(-1).duration);}
+function check(){
+ let moved=false,finite=true;
+ for(const clip of clips){sample(clip,0);const start=bones.map(b=>b.matrixWorld.elements.slice());for(let i=1;i<=10;i++){sample(clip,clip.duration*i/10);bones.forEach((bone,index)=>{const matrix=bone.matrixWorld.elements;finite&&=matrix.every(Number.isFinite);moved||=matrix.some((n,j)=>Math.abs(n-start[index][j])>1e-5);});}}
+ if(clips.length){sample(clips[0],0);play(clips.at(-1),.2);mixer.update(.1);render();finite&&=bones.every(b=>b.matrixWorld.elements.every(Number.isFinite));}
+ return {checks:[{id:"rendered_skinned_model",passed:bones.length>0&&renderer.info.render.calls>0},{id:"bone_motion",passed:moved},{id:"finite_crossfade",passed:finite}],clips:clips.map(c=>c.name),bones:bones.length};
+}
+play(clips[0],0);
+let last=performance.now();
+function tick(t){if(auto){mixer.update(Math.min(.05,(t-last)/1000));render();}last=t;requestAnimationFrame(tick);}
+window.gameToolkit={ready:true,check:()=>{auto=false;return check()},frame:(mode,t)=>{auto=false;frame(mode,t)},observe:()=>({clips:clips.map(c=>c.name)})};
+requestAnimationFrame(tick);
+</script></html>

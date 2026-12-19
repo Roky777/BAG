@@ -45,7 +45,11 @@ A route is a JSON object with a steps array. Available actions are wait (ms), ke
 
 ## Editor integrations
 
-Blender: supply JSON with source pointing to an existing .blend file; operation blender_export produces GLB using background Blender. Set BLENDER_BIN if needed. Character authoring and animation must occur in the source project. This adapter does not generate rigs in Blender yet.
+Rigby2D: default free real-time character editor. The rigby_author tool generates an editable .rigby project from PSD AutoRig, a native rig JSON or an existing skeleton, runs the editor CLI for animation curves/constraints, exports reusable part textures and skeletal motion, and checks the real WebGL playback. See [free animation tools](FREE-ANIMATION-TOOLS.md).
+
+Blender authoring: blender_author accepts a native rig specification or {"rig":"production/character-rig.json"}. It creates an editable .blend with packed textures, weighted armature, named actions and keyframe curves, then renders a real Blender still and tests GLB playback in Chrome via Three.js.
+
+Blender: supply JSON with source pointing to an existing .blend file; operation blender_export produces GLB using background Blender. Set BLENDER_BIN if needed. Character authoring and animation must occur in the source project. Use blender_author for new rig projects.
 
 Spine: supply JSON with source pointing to an existing .spine or Spine-compatible skeleton JSON; operation spine_export requests import (if JSON) and json+pack export. Set SPINE_BIN to the licensed editor executable. Check runtime license and target compatibility. Both editor adapters require an installed application and successful local export before claiming readiness.
 
@@ -53,4 +57,4 @@ Harmony: application detection only. Plan a licensed editor integration for cuto
 
 ## AI client
 
-Call production_tool with project, operation and specification. The operation is character_review, build_rig, render_rig, browser_route, blender_export or spine_export. Use check_tools to learn installed capabilities, artifact_path to open evidence and project_status to inspect results. Do not interpret the tool's numerical checks as creative approval.
+Call production_tool with project, operation and specification. The operation is character_review, rigby_author, blender_author, build_rig, render_rig, browser_route, blender_export or spine_export. Use check_tools to learn installed capabilities, artifact_path to open evidence and project_status to inspect results. Do not interpret the tool's numerical checks as creative approval.

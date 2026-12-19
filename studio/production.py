@@ -190,9 +190,9 @@ def spine_export(root, spec, scratch, log):
 def produce(studio, project, operation, specification):
     """Execute a versioned auxiliary tool without approving a production stage."""
     root=studio.project_path(project)/"source"
-    require(operation in {"build_rig","blender_export","spine_export","browser_route","render_rig","character_review"},"Unknown tool operation.")
+    require(operation in {"build_rig","blender_export","spine_export","blender_author","rigby_author","browser_route","render_rig","character_review"},"Unknown tool operation.")
     spec=load_spec(root,specification)
-    task="art" if operation=="character_review" else "rig" if operation in {"build_rig","blender_export","spine_export","render_rig"} else "playtest"
+    task="art" if operation=="character_review" else "rig" if operation in {"build_rig","blender_export","spine_export","blender_author","rigby_author","render_rig"} else "playtest"
     run=uuid.uuid4().hex
     scratch=studio.project_path(project)/"runs"/run
     scratch.mkdir(parents=True)
@@ -213,6 +213,12 @@ def produce(studio, project, operation, specification):
             outputs,details=render_rig(root,spec,scratch,log)
         elif operation=="browser_route":
             outputs,details=browser_route(root,spec,scratch,log)
+        elif operation=="rigby_author":
+            from .animation_editors import rigby_author
+            outputs,details=rigby_author(root,spec,scratch,log)
+        elif operation=="blender_author":
+            from .animation_editors import blender_author
+            outputs,details=blender_author(root,spec,scratch,log)
         elif operation=="blender_export":
             outputs,details=blender_export(root,spec,scratch,log)
         else:

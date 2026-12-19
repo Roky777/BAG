@@ -1,5 +1,5 @@
 """Execute the selected production tools as workflow stages."""
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import json
 import hashlib
 
@@ -28,9 +28,15 @@ def selected_plan(source):
     require(isinstance(design,dict) and design.get("kind") in {"character","environment"},"Select a character or environment design review.")
     require(isinstance(design.get("source"),str) and bool(design["source"].strip()),"Name the design source file.")
     motion=spec.get("animation")
-    require(isinstance(motion,dict) and motion.get("method") in {"native_rig","blender","spine","drawn","custom"},"Select an animation method.")
+    require(isinstance(motion,dict) and motion.get("method") in {"rigby","native_rig","blender","spine","drawn","custom"},"Select an animation method.")
+    require(design["kind"]!="character" or motion["method"] in {"rigby","native_rig","blender","spine"},"Character animation requires an editable skeletal rig; use Rigby2D, Blender, Spine or the native rig. Pose sheets are visual reference only.")
     require(isinstance(motion.get("reason"),str) and bool(motion["reason"].strip()),"Explain why the animation method fits the game.")
     require(isinstance(motion.get("source"),str) and bool(motion["source"].strip()),"Name the planned animation source file.")
+    if motion["method"] in {"rigby","native_rig","blender","spine"}:
+        target=motion.get("integration")
+        require(isinstance(target,str) and bool(target.strip()),"Name the packaged game integration directory for the exported character.")
+        path=PurePosixPath(target)
+        require(not path.is_absolute() and ".." not in path.parts and "\\" not in target,"Use a relative packaged game directory.")
     checks=motion.get("checks")
     require(isinstance(checks,list) and len(checks)>=2 and all(ident(n) for n in checks) and len(set(checks))==len(checks),"Name at least two distinct game-specific animation checks.")
     routes=spec.get("routes")
@@ -74,9 +80,39 @@ def route_fingerprint(source):
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
 
 
+def verify_animation_integration(game,motion,work):
+    from .runner import read_digest
+    from .web import game_files
+    method=motion["method"]
+    if method=="rigby":
+        folder=work/"web"
+        required=[p for p in folder.iterdir() if p.suffix in {".json",".atlas",".png"}]
+    elif method=="native_rig":
+        folder=work/"rig"
+        required=[folder/"rig.json",*sorted((folder/"textures").glob("*.png"))]
+    elif method=="blender":
+        folder=work
+        required=[folder/"character.glb"]
+    else:
+        folder=work/"spine-export"
+        required=[p for p in folder.rglob("*") if p.is_file() and p.suffix in {".json",".atlas",".png"}]
+    package={relative.as_posix():path for path,relative in game_files(game)}
+    target=PurePosixPath(motion["integration"])
+    checks=[]
+    for authored in required:
+        relative=(target/authored.relative_to(folder).as_posix()).as_posix()
+        actual=package.get(relative)
+        checks.append({"id":"integration_"+authored.stem,"passed":bool(actual and read_digest(actual)==read_digest(authored)),
+                       "detail":relative})
+    if not checks:
+        raise StudioError("The selected editor produced no runtime assets to verify.")
+    return checks
+
+
 def execute_pipeline(kind, root, scratch, log):
     from .production import load_spec, local_file, render_rig, blender_export, spine_export, browser_route
     from .character import character_review
+    from .animation_editors import rigby_author, blender_author
     from .web import execute_web
     source=root/"source"
     game=source/"game"
@@ -103,12 +139,19 @@ def execute_pipeline(kind, root, scratch, log):
     if kind=="production_animation":
         motion=plan["animation"]
         method=motion["method"]
-        if method in {"native_rig","blender","spine"}:
+        if method in {"rigby","native_rig","blender","spine"}:
             work=scratch/"authoring"
             work.mkdir()
-            adapter={"native_rig":render_rig,"blender":blender_export,"spine":spine_export}[method]
-            outputs,detail=adapter(source,load_spec(source,motion["source"]),work,log)
+            specification=load_spec(source,motion["source"])
+            adapter={"rigby":rigby_author,"native_rig":render_rig,"blender":blender_author,"spine":spine_export}[method]
+            if method=="blender" and specification.get("source"):
+                adapter=blender_export
+            outputs,detail=adapter(source,specification,work,log)
             report["authoring"]=detail
+            integration=verify_animation_integration(game,motion,work)
+            report["integration_checks"]=integration
+            if any(not check["passed"] for check in integration):
+                raise StageError("The game does not contain the exact exported animation assets. Import them at animation.integration and rerun.",outputs,report|{"checks":integration})
         else:
             asset=local_file(source,motion["source"],{".png",".webp",".jpg",".jpeg",".zip"})
             outputs.append(("motion_source",asset.name,"asset" if asset.suffix==".zip" else "image",asset))
@@ -118,6 +161,8 @@ def execute_pipeline(kind, root, scratch, log):
             game_outputs,detail=execute_web("web_poses",game,work,log,pose_checks=motion["checks"])
         except StageError as exc:
             raise StageError(str(exc),outputs+exc.outputs,report|exc.report) from exc
+        if report.get("integration_checks"):
+            detail["checks"].extend(report["integration_checks"])
         return outputs+game_outputs,report|detail
     if kind=="production_playtest":
         report["route_fingerprint"]=route_fingerprint(source)

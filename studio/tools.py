@@ -49,6 +49,25 @@ def capabilities():
         available = bool(path and Path(path).is_file())
         results[name] = {"available":available,"path":path if available else None,"version":None,
                          "message":("Executable detected; export and licensing require verification." if available else "Optional editor unavailable.")}
+    if results["blender"]["available"]:
+        try:
+            output=subprocess.run([results["blender"]["path"],"--version"],capture_output=True,text=True,check=True,timeout=15)
+            results["blender"]["version"]=output.stdout.splitlines()[0]
+            results["blender"]["message"]="Installed Blender; authoring and export can be tested."
+        except (OSError, subprocess.SubprocessError, IndexError):
+            results["blender"]["available"]=False
+            results["blender"]["message"]="Blender could not be launched."
+    rigby_root=Path(os.getenv("RIGBY2D_ROOT",str(Path(__file__).resolve().parents[1]/".tools/rigby2d"))).expanduser()
+    rigby=rigby_root/"bin/rigby.js"
+    rigby_version=None
+    if rigby.is_file() and results["node"]["available"]:
+        try:
+            result=subprocess.run([results["node"]["path"],str(rigby),"--help"],capture_output=True,text=True,check=True,timeout=15)
+            rigby_version=result.stdout.splitlines()[0]
+        except (OSError, subprocess.SubprocessError, IndexError):
+            pass
+    results["rigby2d"]={"available":bool(rigby_version),"path":str(rigby) if rigby_version else None,
+                       "version":rigby_version,"message":"Open-source skeletal editor, CLI, MCP and WebGL runtime." if rigby_version else "Install the pinned open-source Rigby2D source."}
     results["native_rig"] = {"available":importlib.util.find_spec("PIL") is not None,"path":None,"version":None,"message":"Weighted PNG meshes, browser animation and validation."}
     results["imagegen"] = {"available": None, "path": None, "version": None,
                            "message": "Provided by the AI host. Import original art if the host has no image tool."}

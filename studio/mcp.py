@@ -27,7 +27,7 @@ TOOLS = [
          ("project", "task", "role", "path"), project=STRING, task=STRING, role=STRING, path=STRING),
     tool("run_task", "Run a production task and return its artifact IDs and checks. Use retry to rerun.",
          ("project", "task"), project=STRING, task=STRING, retry=BOOLEAN),
-    tool("production_tool", "Review planned character model and key poses at gameplay scale, build or render a weighted character rig, export with Blender or Spine, or independently test a browser route. Specification is project-relative JSON.",
+    tool("production_tool", "Review planned character model and key poses at gameplay scale, build or render a weighted character rig, author and render a Rigby2D skeletal project, author an editable Blender armature and clips, export with Blender or Spine, or independently test a browser route. Specification is project-relative JSON.",
          ("project","operation","specification"), project=STRING, operation=STRING, specification=STRING),
     tool("artifact_path", "Locate a saved artifact so it can be opened for review.", ("artifact",), artifact=STRING),
     tool("record_review", "Record a developer's explicit decision on a particular run. Use their feedback as the note.",

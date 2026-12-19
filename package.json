@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "ag-psd": "34.2.8",
+    "pyodide": "314.0.8",
+    "three": "0.187.0"
+  }
+}

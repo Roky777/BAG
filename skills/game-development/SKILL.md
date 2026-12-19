@@ -13,6 +13,6 @@ Use the existing project state through the toolkit's MCP tools or `studioctl.py`
 4. Use [the animation production review](../../workflows/ANIMATION-REVIEW.md) and its 50-game reference study. Bring the developer a playable build, the same action at gameplay scale and in close-up, generated contact sheets, and evidence from success and failure. Record their decision on the exact version. When feedback calls for a change, fix the specific issue and recapture the same route. Keep previous builds available.
 5. Package portable web files after the agreed creative and functional reviews. Label automated paths, local verification, and physical devices still to test. Public publication needs the developer’s direction.
 
-Use the [production tool instructions](../../workflows/PRODUCTION-TOOLS.md) for actual weighted character rig export, browser motion rendering and independent input routes. Check installed editor capabilities before choosing Blender or Spine.
+Use the [production tool instructions](../../workflows/PRODUCTION-TOOLS.md) for actual weighted character rig export, browser motion rendering and independent input routes. Use [Rigby2D](../../workflows/FREE-ANIMATION-TOOLS.md) for real-time 2D characters with editable rigs, IK and actual animation curves. Use Blender for 3D or 2.5D. Pose sheets are art-direction references only. Run the actual selected editor, review the exported live runtime, and preserve the original rig.
 
 See the [toolkit README](../../README.md) for launch and agent connection instructions.
