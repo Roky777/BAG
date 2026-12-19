@@ -1,6 +1,6 @@
 # Animation production and review
 
-Use the [50-game reference study](../research/POKI-50-ANIMATION-STUDY.md) to select motion examples relevant to the current GDD. Match the level of clarity and craft, with original art and gameplay.
+Use the [300-game Poki and CrazyGames visual study](../research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md) and [earlier 50-game reference study](../research/POKI-50-ANIMATION-STUDY.md) to select motion examples relevant to the current GDD. Match the level of clarity and craft, with original art and gameplay.
 
 ## Visual development before rigging
 

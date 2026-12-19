@@ -65,7 +65,7 @@ Render editable OpenToonz and Synfig scenes with the [cinematic workflow](workfl
 
 ## Animation research and iteration
 
-[50 Poki game studies](research/POKI-50-ANIMATION-STUDY.md) and [animation production and review](workflows/ANIMATION-REVIEW.md) provide reference selection, motion authoring guidance and review criteria. Capture tasks create clips and half-second contact sheets.
+[300 Poki and CrazyGames studies](research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md), [50 earlier Poki game studies](research/POKI-50-ANIMATION-STUDY.md) and [animation production and review](workflows/ANIMATION-REVIEW.md) provide reference selection, motion authoring guidance and review criteria. Capture tasks create clips and half-second contact sheets.
 
 ## Production tool integration roadmap
 

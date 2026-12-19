@@ -6,6 +6,8 @@ Use this workflow for every new character production, from a shape mascot to a q
 
 Read the GDD. Identify the intended camera, gameplay scale, defining shapes, personality, materials, action requirements and interaction targets. For a supplied character, inspect its existing model and actual motion. For a new character, establish its own approved design. Study references for general movement principles and game feel while developing original artwork. Record the reference, observed timing, intended motion and chosen authoring tools.
 
+Select relevant movement examples using the [300-game visual study](../research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md). Use its observations to identify the motion principles to reproduce with original art. Capture continuous footage or playtest when evaluating precise timing, response, audio or facial acting.
+
 Create independently drawn key poses and breakdowns before producing the live rig. Include the important action silhouette at anticipation, contact, extreme and recovery. Review at the gameplay camera scale.
 
 In the character plan, name the important actions and their timing beats before rigging, for example:
