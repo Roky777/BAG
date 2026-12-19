@@ -71,3 +71,15 @@ Capture runs these routes on the normal game entry and publishes the screenshots
 - [Epic motion warping](https://dev.epicgames.com/documentation/unreal-engine/motion-warping-in-unreal-engine) demonstrates aligning movement with world interaction targets. In JS, map a reach or climb to the actual anchor and test moving targets.
 - [Epic pose warping](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine) demonstrates adjusting stride and orientation for changing movement. Apply the principle in the chosen skeletal runtime; match stride distance to movement speed and preserve contacts during direction changes.
 - [Demon's Souls animation director and creative director interview](https://blog.playstation.com/?p=347561) describes staged combat performance. Block expressive starting, anticipation, strike and recovery poses, then adjust input responsiveness in the live game.
+
+## Check contacts in the game
+
+Evaluate the rendered rig after animation transitions, constraints, facing changes and gameplay root motion. Asset-level mesh and anchor checks complement an in-game test. A planted shoe should stay near the same point on the floor through the support phase. A hand should stay near the world-space hold through the pull and release into a readable reach. Give each hold a fixed target for its full support phase. Inspect the start, stop, reversal, landing, interruption and ledge transfer at game scale and close-up. Keep an acting beat sheet with the character's intention, gaze, expression and recovery for those same events.
+
+A project can expose `gameToolkit.contactTrace()` as a rolling buffer of up to 600 frames. Each frame has `contacts` entries with a channel, a world-space target `[x,y]` and an actual `[x,y]` from the drawn rig's anchor. Record entries only during the intended support or hold window. An independent browser route can assert contact error after driving the normal game with keyboard or pointer input. Use project units and give each contact enough samples to cover the phase. Failures report the worst frame and mean error.
+
+```json
+{"action":"assert_contacts","channel":"hand_near","min_samples":8,"max_error":5}
+```
+
+Check that the targets themselves stay planted and that both limbs and the transition are visible in capture. A small residual between an anchor and its target establishes contact alignment. Performance, facial acting and the silhouette still require visual direction and review.

@@ -123,6 +123,25 @@ try {
           await new Promise(r=>setTimeout(r,50));
         }while(true);
         checks.push({id:"step_"+(i+1),passed:actual===expected,actual,expected,action:step.action});
+      } else if(step.action==="assert_contacts") {
+        const {channel, min_samples: minimum, max_error: limit} = step;
+        if(typeof channel!=="string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(channel) ||
+           !Number.isInteger(minimum) || minimum<2 || minimum>600 ||
+           !Number.isFinite(limit) || limit<=0) throw Error("Invalid contact assertion");
+        const trace = await evaluate("window.gameToolkit?.contactTrace?.()");
+        const point = value => Array.isArray(value) && value.length===2 && value.every(Number.isFinite);
+        if(!Array.isArray(trace) || trace.length>600 ||
+           trace.some(frame=>!Array.isArray(frame?.contacts) || frame.contacts.length>24 ||
+                      frame.contacts.some(contact=>!point(contact?.actual)||!point(contact?.target))))
+          throw Error("Provide a bounded gameToolkit.contactTrace() with actual and target world coordinates");
+        const observations=trace.flatMap(({contacts})=>contacts.filter(contact=>contact.channel===channel));
+        const errors=observations.map(({actual,target})=>Math.hypot(actual[0]-target[0],actual[1]-target[1]));
+        const worst=errors.length ? Math.max(...errors) : null;
+        checks.push({id:"step_"+(i+1),action:step.action,channel,
+          passed:errors.length>=minimum && worst<=limit,
+          actual:{samples:errors.length,max_error:worst,mean_error:errors.length?errors.reduce((a,b)=>a+b,0)/errors.length:null,
+                  worst_contact:worst===null?null:observations[errors.indexOf(worst)]},
+          expected:{min_samples:minimum,max_error:limit}});
       } else if(step.action==="motion_samples") {
         const {case: name, count = 8, interval_ms: interval = 100} = step;
         if(typeof name!=="string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name) ||
