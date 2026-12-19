@@ -42,4 +42,4 @@ See [Skyline Relay’s browser code](../examples/web-game/game/game.js) and [its
 
 ## Animation review reference library
 
-Use the [50-game animation study](../research/POKI-50-ANIMATION-STUDY.md) and the [animation production and review workflow](ANIMATION-REVIEW.md). Each browser capture now produces a deterministic half-second visual contact sheet for the gameplay and character study. Review these alongside the full clips.
+Use the [300-game animation study](../research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md) and the [animation production and review workflow](ANIMATION-REVIEW.md). Each browser capture now produces a deterministic half-second visual contact sheet for the gameplay and character study. Review these alongside the full clips.

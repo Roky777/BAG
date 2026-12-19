@@ -2,7 +2,7 @@
 
 New projects use the web-production workflow. Existing web-2d and Godot reference projects retain their original workflow.
 
-The developer supplies a GDD and the AI resolves important decisions before authoring the first browser playable. The runner creates an editable `source/production/pipeline.json` from [the template](pipeline-template.json). Fill it with the agreed direction, references, target devices, size and readiness budgets, design source, animation method and expected evidence. Tool choices are reviewed with the visual design.
+The developer supplies a GDD and the AI resolves important decisions before authoring the first browser playable. The runner creates an editable `source/production/pipeline.json` from [the template](pipeline-template.json). Fill it with the agreed direction, references, target devices, size and readiness budgets, design source, animation method and expected evidence. Tool choices and [reference-informed motion cases](ANIMATION-REVIEW.md#reference-informed-motion-rehearsal) are reviewed with the visual design. The capture stage runs independent real-input motion samples and publishes the visual criteria and evidence.
 
 ## Execution sequence
 

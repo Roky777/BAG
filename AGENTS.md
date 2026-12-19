@@ -6,6 +6,8 @@ Create the project with `studioctl.py new` or the equivalent MCP command. Turn t
 
 ## Build and verify
 
+For each new web-production project, fill the generated motion_review plan using the [300-game animation study](research/POKI-CRAZYGAMES-300-ANIMATION-STUDY.md). Translate relevant observations into original action goals, visible criteria and real-input rehearsal routes. Review the timed sheets and normal-speed clips yourself before presenting the result.
+
 For characters, follow [professional character production](workflows/PROFESSIONAL-ANIMATION.md) from the first drawings through the live game. Prepare an independent whole-character master, registered layers, action drawings, deformation rehearsal, motion cases and actual visual checks. Inspect and correct each pass before presenting a creative result to the developer.
 
 - Use `doctor` or `check_tools` to see which tools can actually run. Assign an output to each selected tool using the [tool handoff plan](workflows/FREE-ANIMATION-TOOLS.md). Choose a usable alternative when a tool cannot run. Record the tools that actually made each deliverable.

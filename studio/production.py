@@ -277,6 +277,23 @@ def browser_route(root,spec,scratch,log):
     outputs=[("browser_route","Independent browser route.json","report",path)]
     for frame in sorted(scratch.glob("route-*.png")):
         outputs.append(("route_frame",frame.name,"image",frame))
+    if result.get("motion_samples"):
+        from PIL import Image, ImageDraw, ImageOps
+        for sequence in result["motion_samples"]:
+            frames = sequence["frames"]
+            columns, cell_width, cell_height = 4, 320, 230
+            rows = (len(frames) + columns - 1) // columns
+            sheet = Image.new("RGB", (columns * cell_width, rows * cell_height), "#171b25")
+            draw = ImageDraw.Draw(sheet)
+            for index, frame in enumerate(frames):
+                x, y = index % columns * cell_width, index // columns * cell_height
+                with Image.open(scratch / frame["file"]) as image:
+                    thumb = ImageOps.contain(image.convert("RGB"), (cell_width - 8, cell_height - 28))
+                    sheet.paste(thumb, (x + (cell_width - thumb.width) // 2, y + 22))
+                draw.text((x + 8, y + 4), f'{frame["elapsed_ms"]} ms', fill="white")
+            file = scratch / f'motion-{sequence["step"]:03d}-{sequence["case"]}.jpg'
+            sheet.save(file, quality=92)
+            outputs.append(("motion_contact_sheet", sequence["case"] + " — sampled motion.jpg", "image", file))
     if not all(check["passed"] for check in result["checks"]):
         raise StageError("Browser assertions failed.",outputs,result)
     return outputs,result

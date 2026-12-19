@@ -251,6 +251,10 @@ def revise(studio, project, name, expected, content=None, *, scope="game", repla
         tasks = {"tools": ("character_design", "rig", "capture", "playtest"),
                  "art": ("character_design", "art"), "rig": ("rig",),
                  "cinematics": ("capture",), "quality": ("playtest",)}
+        if section == "quality":
+            plan = json.loads((root / "source/production/pipeline.json").read_text())
+            if isinstance(plan.get("motion_review"), dict) and plan["motion_review"].get("cases"):
+                tasks["quality"] = ("capture",)
         affected = tasks.get(section, ("rig", "audio") if path.suffix.lower() in AUDIO else ("rig",))
         for task in affected:
             if task in states:

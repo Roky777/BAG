@@ -4,7 +4,10 @@
   "art_direction": "",
   "reference_qualities": "",
   "target_devices": "",
-  "budgets": {"max_package_bytes": 20000000, "max_ready_ms": 5000},
+  "budgets": {
+    "max_package_bytes": 20000000,
+    "max_ready_ms": 5000
+  },
   "design": {
     "kind": "character",
     "source": "production/character-plan.json"
@@ -14,7 +17,11 @@
     "reason": "",
     "source": "production/rigby-author.json",
     "integration": "characters/hero",
-    "checks": ["weighted_mesh", "reach", "recovery"]
+    "checks": [
+      "weighted_mesh",
+      "reach",
+      "recovery"
+    ]
   },
   "cinematics": [],
   "persistence": "not_applicable",
@@ -22,7 +29,17 @@
     {
       "name": "primary",
       "source": "production/playtest.json",
-      "coverage": ["launch", "core_action", "success", "failure", "retry"]
+      "coverage": [
+        "launch",
+        "core_action",
+        "success",
+        "failure",
+        "retry"
+      ]
     }
-  ]
+  ],
+  "motion_review": {
+    "references": [],
+    "cases": []
+  }
 }

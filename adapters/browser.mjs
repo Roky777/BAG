@@ -80,6 +80,8 @@ try {
   if (mode === "route") {
     const {steps} = routeSpec;
     const checks=[];
+    const motionSamples=[];
+    let sampleCount=0;
     for (const [i,step] of steps.entries()) {
       const selector=JSON.stringify(step.selector);
       const node=step.selector ? "document.querySelector("+selector+")" : "null";
@@ -121,13 +123,31 @@ try {
           await new Promise(r=>setTimeout(r,50));
         }while(true);
         checks.push({id:"step_"+(i+1),passed:actual===expected,actual,expected,action:step.action});
+      } else if(step.action==="motion_samples") {
+        const {case: name, count = 8, interval_ms: interval = 100} = step;
+        if(typeof name!=="string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(name) ||
+           !Number.isInteger(count) || count<3 || count>24 ||
+           !Number.isInteger(interval) || interval<50 || interval>500 || sampleCount+count>120)
+          throw Error("Invalid motion sample sequence");
+        sampleCount+=count;
+        const start=performance.now();
+        const frames=[];
+        for(let frame=0;frame<count;frame++){
+          const delay=start+frame*interval-performance.now();
+          if(delay>0) await new Promise(resolve=>setTimeout(resolve,delay));
+          const file="route-"+String(i+1).padStart(3,"0")+"-"+name+"-"+String(frame+1).padStart(2,"0")+".png";
+          const elapsed=Math.round(performance.now()-start);
+          await shot(join(output,file));
+          frames.push({file,elapsed_ms:elapsed});
+        }
+        motionSamples.push({case:name,step:i+1,requested_interval_ms:interval,frames});
       } else if(step.action==="screenshot") {
         await shot(join(output,"route-"+String(i+1).padStart(3,"0")+".png"));
       } else throw Error("Unknown action: "+step.action);
     }
     if(!checks.length) throw Error("A route needs at least one assertion.");
     await shot(join(output,"route-final.png"));
-    report={checks,evidence:"External CDP input and observed browser assertions",steps:steps.length,viewport};
+    report={checks,evidence:"External CDP input and observed browser assertions",steps:steps.length,viewport,motion_samples:motionSamples};
   } else if (mode === "preview") {
     report = await evaluate("({...gameToolkit.observe(), title:document.title, ready:performance.now(), entry:location.pathname})");
     await shot(join(output, "opening.png"));

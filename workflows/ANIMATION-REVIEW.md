@@ -29,3 +29,45 @@ The runner creates two clips and two contact sheets. Open them in the dashboard 
 - **Game feel and staging** — Verify immediate readable response, camera, feedback, and quick retry at real gameplay scale. Assess audio directly in the running game when the capture lacks it.
 
 For each problem record the clip, timestamp, observed symptom and specific expected correction. Request changes on the version and regenerate the affected route. Passes on automated geometry tests do not constitute approval of acting or production polish. Review a before/after pair at the same camera, scale, and speed.
+
+## Reference-informed motion rehearsal
+
+New web-production projects contain a `motion_review` object in production/pipeline.json. Fill it before design review, using game IDs from [the study dataset](../research/animation-300.json). Choose examples based on a motion problem. Explain what is visible in the reference and how the original game will apply the principle. Add a case for each core action and important transition. Each case names an independent route and concrete visual criteria. Use the applicable categories from silhouette, deformation, contact, timing, transitions, acting, secondary_motion, feedback, camera and environment.
+
+For example, James Gun (131) illustrates swinging around a visible point of attachment. An original wall grab might have a stable contact anchor, a recovering body swing and a face that looks toward the next ledge.
+
+```json
+{
+  "references": [
+    {"id": 131, "principle": "Body swings around a visible hand contact",
+     "adaptation": "Anchor the hero to a moving ledge and let its body settle"}
+  ],
+  "cases": [
+    {"id": "grab", "action": "Wall grab", "route": "primary",
+     "criteria": {"contact": "Hand stays on the ledge through body swing",
+                  "acting": "Eyes look at the next ledge before release",
+                  "transitions": "Release carries momentum into the next jump"}}
+  ]
+}
+```
+
+In the named route, use the actual game inputs and add a motion sampling step immediately after the input that starts the action. For example, if Space triggers a grab:
+
+```json
+[
+  {"action": "key_down", "key": "Space"},
+  {"action": "motion_samples", "case": "grab", "count": 12, "interval_ms": 80},
+  {"action": "key_up", "key": "Space"}
+]
+```
+
+Include the existing route assertion and other gameplay steps. Each sample sequence captures 3–24 frames, at a requested interval of 50–500 milliseconds, with up to 120 samples per route. Actual elapsed timestamps accompany each capture because browser screenshot latency varies. Use separate cases for release, start/stop, reversal, moving targets, impacts and failure recovery as relevant. A route may include multiple cases.
+
+Capture runs these routes on the normal game entry and publishes the screenshots, timestamp-labeled contact sheets, reference observations and criteria to the workbench. Inspect the samples individually and review the full rendered clips. Correct art, rig, timing and integration defects before approving. The sample mechanism establishes actual input-driven evidence; visual judgments still require inspection. The release workflow checks that the approved game and rehearsal route versions match. Existing plans can add motion_review to use this contract.
+
+## Additional production research
+
+- [Unity blend trees](https://docs.unity3d.com/cn/2018.3/Manual/class-BlendTree.html) demonstrate synchronizing related locomotion cycles by their foot-contact phases. In JS, align walk and run contact beats when crossfading.
+- [Epic motion warping](https://dev.epicgames.com/documentation/unreal-engine/motion-warping-in-unreal-engine) demonstrates aligning movement with world interaction targets. In JS, map a reach or climb to the actual anchor and test moving targets.
+- [Epic pose warping](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine) demonstrates adjusting stride and orientation for changing movement. Apply the principle in the chosen skeletal runtime; match stride distance to movement speed and preserve contacts during direction changes.
+- [Demon's Souls animation director and creative director interview](https://blog.playstation.com/?p=347561) describes staged combat performance. Block expressive starting, anticipation, strike and recovery poses, then adjust input responsiveness in the live game.

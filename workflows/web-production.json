@@ -17,7 +17,7 @@
           "label": "Game brief and decisions"
         }
       },
-      "instructions": "Clarify the first 30 seconds, core loop, inputs and target devices, reference qualities, original art direction, and what the first playable must prove. Agree on visual quality references, playing devices, performance budgets and required content. Author production/pipeline.json using the documented contract."
+      "instructions": "Clarify the first 30 seconds, core loop, inputs and target devices, reference qualities, original art direction, and what the first playable must prove. Agree on visual quality references, playing devices, performance budgets and required content. Map reference observations to original motion targets and independent input routes in motion_review. Author production/pipeline.json using the documented contract."
     },
     {
       "id": "prototype",
@@ -127,7 +127,7 @@
         "audio"
       ],
       "review": true,
-      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant motion references from the 50-game study. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
+      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant references from the 300-game study and run the planned motion rehearsal routes. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. If the plan includes OpenToonz or Synfig cinematics, render and validate their editable scenes and verify the exact exported clips in the game. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
     },
     {
       "id": "playtest",

@@ -67,6 +67,8 @@ def selected_plan(source):
         require(path.suffix==".mp4" and not path.is_absolute() and ".." not in path.parts and "\\" not in target,
                 "Cinematic integration must be a relative MP4 path in the game.")
     require(len({scene["name"] for scene in cinematics})==len(cinematics),"Cinematic names must be unique.")
+    from .motion_review import motion_review_plan
+    motion_review_plan(spec)
     return spec
 
 
@@ -84,9 +86,11 @@ def design_fingerprint(source):
             from .art_registration import registration_inputs
             master, layers = registration_inputs(source, design_source["registration"])
             subset["registration_files"] = [read_digest(master), *[read_digest(path) for _, path in layers]]
+    if "motion_review" in plan:
+        subset["motion_review"] = plan["motion_review"]
     if "animation_quality" in plan:
         subset["animation_quality"] = plan["animation_quality"]
-    else:
+    if design["kind"] == "environment":
         subset["design_files"] = [read_digest(local_file(source,design["source"]))]
     return hashlib.sha256(json.dumps(subset,sort_keys=True).encode()).hexdigest()
 
@@ -155,6 +159,11 @@ def execute_pipeline(kind, root, scratch, log):
     outputs=[]
     report={"tool_selection":plan["animation"]["method"]}
     if kind=="production_design":
+        from .motion_review import motion_review_plan
+        review = motion_review_plan(plan)
+        if review is not None:
+            outputs.append(("motion_review_plan", "Reference-informed motion targets.json", "report",
+                            record(scratch, "motion-review-plan.json", review)))
         report["design_fingerprint"]=design_fingerprint(source)
         design=plan["design"]
         if design["kind"]=="character":
@@ -223,6 +232,10 @@ def execute_pipeline(kind, root, scratch, log):
         from .cinematics import render_cinematic
         from .web import game_files
         from .runner import read_digest
+        from .motion_review import motion_review_plan, rehearsal_routes
+        review = motion_review_plan(plan)
+        motion_routes = list(rehearsal_routes(source, plan, review)) if review is not None else []
+        motion_fingerprint = route_fingerprint(source) if review is not None else None
         report["cinematic_fingerprint"]=cinematic_fingerprint(source)
         package={relative.as_posix():path for path,relative in game_files(game)}
         scenes=[]
@@ -248,7 +261,26 @@ def execute_pipeline(kind, root, scratch, log):
             files,detail=execute_web("web_capture",game,work,log)
         except StageError as exc:
             raise StageError(str(exc),outputs+exc.outputs,report|exc.report) from exc
-        return outputs+files,report|detail
+        outputs.extend(files)
+        if review is not None:
+            results = []
+            for route, spec in motion_routes:
+                work = scratch / ("motion-" + route["name"])
+                work.mkdir()
+                try:
+                    artifacts, result = browser_route(source, spec, work, log)
+                except StageError as exc:
+                    raise StageError(str(exc), outputs + exc.outputs, report | detail | exc.report) from exc
+                outputs.extend((role, route["name"] + " — " + name, kind, path)
+                               for role, name, kind, path in artifacts)
+                results.append({"route": route["name"], "samples": result["motion_samples"]})
+            if route_fingerprint(source) != motion_fingerprint:
+                raise StageError("Motion rehearsal routes changed during capture. Rerun capture.", outputs, report | detail)
+            report["motion_route_fingerprint"] = motion_fingerprint
+            report["motion_rehearsal"] = results
+            outputs.append(("motion_review", "Motion rehearsal and criteria.json", "report",
+                            record(scratch, "motion-rehearsal.json", review | {"results": results})))
+        return outputs, report | detail
     if kind=="production_playtest":
         report["route_fingerprint"]=route_fingerprint(source)
         results=[]

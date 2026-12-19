@@ -134,6 +134,46 @@ class ProductionPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(StudioError,"cinematic sources changed"):
             self.studio.run_task("pipeline","playtest")
 
+    def test_motion_review_requires_valid_reference_and_real_input_rehearsal(self):
+        from studio.motion_review import motion_review_plan, rehearsal_routes
+        self.plan["motion_review"] = {
+            "references": [{"id": 131, "principle": "Visible contact", "adaptation": "Fixed grab anchor"}],
+            "cases": [{"id": "grab", "action": "Grab", "route": "normal",
+                       "criteria": {"contact": "Hand stays on ledge"}}],
+        }
+        self.write_plan()
+        plan = selected_plan(self.source)
+        review = motion_review_plan(plan)
+        self.assertEqual(review["references"][0]["title"], "James Gun")
+        route = self.source / "production/future-route.json"
+        steps = [{"action": "motion_samples", "case": "grab"}]
+        route.write_text(json.dumps({"steps": steps}))
+        with self.assertRaisesRegex(StudioError, "actual browser input"):
+            list(rehearsal_routes(self.source, plan, review))
+        steps.insert(0, {"action": "key_down", "key": "Space"})
+        route.write_text(json.dumps({"steps": steps}))
+        self.assertEqual(len(list(rehearsal_routes(self.source, plan, review))), 1)
+        self.plan["motion_review"]["references"][0]["id"] = 301
+        self.write_plan()
+        with self.assertRaisesRegex(StudioError, "distinct game IDs"):
+            selected_plan(self.source)
+
+    def test_capture_rehearsal_change_blocks_playtest(self):
+        self.plan["motion_review"] = {
+            "references": [{"id": 131, "principle": "Visible contact", "adaptation": "Fixed grab anchor"}],
+            "cases": [{"id": "grab", "action": "Grab", "route": "normal",
+                       "criteria": {"contact": "Hand stays on ledge"}}],
+        }
+        self.write_plan()
+        route = self.source / "production/future-route.json"
+        route.write_text('{"steps":[]}')
+        self.approved("character_design", design_fingerprint=design_fingerprint(self.source))
+        self.approved("capture", game_fingerprint=game_fingerprint(self.game),
+                      motion_route_fingerprint=route_fingerprint(self.source))
+        route.write_text('{"steps":[{"action":"wait","ms":100}]}')
+        with self.assertRaisesRegex(StudioError, "Motion rehearsal routes changed"):
+            self.studio.run_task("pipeline", "playtest")
+
     def test_legacy_reference_workflow_kept(self):
         self.studio.start_project("legacy", "Legacy", "Original demo.", "web-2d")
         self.assertNotIn("character_design",{t["id"] for t in self.studio.snapshot("legacy")["tasks"]})
