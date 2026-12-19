@@ -18,6 +18,9 @@ from .tools import command, executable, record
 LOCALE = re.compile(r"^[a-z]{2,3}-[A-Z]{2}$")
 VOICE = re.compile(r"^[a-zA-Z0-9-]{1,100}$")
 NS = "http://www.w3.org/2001/10/synthesis"
+MSTTS = "https://www.w3.org/2001/mstts"
+STYLE = re.compile(r"^[a-z][a-z0-9-]{0,49}$")
+ET.register_namespace("mstts", MSTTS)
 XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 ROLES = {"dialogue", "narration", "word", "sentence", "phoneme", "rhythm"}
 
@@ -59,6 +62,8 @@ def validated_lines(spec):
         require(line.get("role") in ROLES, "Choose a speech role.")
         require(isinstance(line.get("text"), str) and 0 < len(line["text"].strip()) <= 2000,
                 "Supply a readable transcript of at most 2,000 characters.")
+        direction = line.get("direction", "")
+        require(isinstance(direction, str) and len(direction) <= 1000, "Voice direction must be text of at most 1,000 characters.")
         if line.get("recording"):
             require(isinstance(line["recording"], str), "Name a project-relative recorded voice asset.")
             continue
@@ -76,6 +81,22 @@ def validated_lines(spec):
             pause = segment.get("pause_ms", 0)
             require(type(rate) is int and 60 <= rate <= 130 and type(pause) is int and 0 <= pause <= 3000,
                     "Rate must be 60–130 percent and pause 0–3000 ms.")
+            pitch = segment.get("pitch", 0)
+            volume = segment.get("volume", 0)
+            require(type(pitch) is int and -20 <= pitch <= 20 and type(volume) is int and -30 <= volume <= 15,
+                    "Pitch must be -20–20 percent and volume -30–15 percent.")
+            style = segment.get("style")
+            degree = segment.get("style_degree", 1)
+            require(type(degree) in (int, float) and 0.01 <= degree <= 2,
+                    "Expression intensity must be 0.01–2.")
+            require(style is not None or "style_degree" not in segment, "Expression intensity needs a speaking style.")
+            if style is not None:
+                require(provider == "azure" and isinstance(style, str) and STYLE.fullmatch(style)
+                        and isinstance(profile.get("styles"), list) and style in profile["styles"],
+                        "Use an Azure speaking style supported by the selected voice and declared in its profile.")
+                require(line["role"] not in {"word", "sentence", "phoneme"}, "Reading models use neutral expression.")
+            if provider == "local":
+                require(not pitch and not volume, "Local draft speech supports only rate and pauses.")
             ipa = segment.get("ipa")
             if ipa is not None:
                 require(provider == "azure" and isinstance(ipa, str) and 0 < len(ipa) <= 80
@@ -98,8 +119,16 @@ def ssml(profile, segments):
     root = ET.Element("speak", {"version": "1.0", "xmlns": NS, XML_LANG: segments[0]["locale"]})
     voice = ET.SubElement(root, "voice", {"name": profile["azure"]})
     for segment in segments:
-        lang = ET.SubElement(voice, "lang", {XML_LANG: segment["locale"]})
-        pace = ET.SubElement(lang, "prosody", {"rate": f"{segment.get('rate', 100)-100:+d}%"})
+        parent = voice
+        if segment.get("style"):
+            parent = ET.SubElement(voice, f"{{{MSTTS}}}express-as", {
+                "style": segment["style"], "styledegree": str(segment.get("style_degree", 1))})
+        lang = ET.SubElement(parent, "lang", {XML_LANG: segment["locale"]})
+        attributes = {"rate": f"{segment.get('rate', 100)-100:+d}%"}
+        for control in ("pitch", "volume"):
+            if segment.get(control):
+                attributes[control] = f"{segment[control]:+d}%"
+        pace = ET.SubElement(lang, "prosody", attributes)
         if segment.get("ipa"):
             ET.SubElement(pace, "phoneme", {"alphabet": "ipa", "ph": segment["ipa"]}).text = segment["text"]
         else:
@@ -182,7 +211,8 @@ def speech_generate(root, spec, scratch, log):
             else:
                 render_local(profiles[line["speaker"]], line["segments"], clip, work, log)
         manifest["lines"].append({"id": line["id"], "text": line["text"], "role": line["role"],
-                                  "speaker": line.get("speaker"), "file": clip.name, "origin": origin,
+                                  "speaker": line.get("speaker"), "direction": line.get("direction", ""),
+                                  "file": clip.name, "origin": origin,
                                   "duration_seconds": speech_duration(clip), "sha256": read_digest(clip)})
         outputs.append(("voice_clip", clip.name, "audio", clip))
     manifest_path = record(folder, "voiceover-manifest.json", manifest)

@@ -4,7 +4,10 @@
   "voices": {
     "sparky": {
       "azure": "en-US-AndrewMultilingualNeural",
-      "local": {"hi-IN": "Lekha", "en-IN": "Aman"}
+      "local": {
+        "hi-IN": "Lekha",
+        "en-IN": "Aman"
+      }
     }
   },
   "lines": [
@@ -14,23 +17,49 @@
       "role": "dialogue",
       "text": "Arre, tum aa gaye! Let's play!",
       "segments": [
-        {"locale": "hi-IN", "text": "अरे, तुम आ गए!", "rate": 100, "pause_ms": 180},
-        {"locale": "en-IN", "text": "Let's play!", "rate": 100}
-      ]
+        {
+          "locale": "hi-IN",
+          "text": "अरे, तुम आ गए!",
+          "rate": 103,
+          "pause_ms": 180,
+          "pitch": 7
+        },
+        {
+          "locale": "en-IN",
+          "text": "Let's play!",
+          "rate": 106,
+          "pitch": 4
+        }
+      ],
+      "direction": "A bright, playful welcome with an audible smile. Pause for recognition, then invite the player into the adventure."
     },
     {
       "id": "word-map",
       "speaker": "sparky",
       "role": "word",
       "text": "map",
-      "segments": [{"locale": "en-IN", "text": "map", "rate": 85}]
+      "segments": [
+        {
+          "locale": "en-IN",
+          "text": "map",
+          "rate": 85
+        }
+      ],
+      "direction": "Warm, natural, clear English reading model. Give every sound enough space."
     },
     {
       "id": "read-line",
       "speaker": "sparky",
       "role": "sentence",
       "text": "The map is on the mat.",
-      "segments": [{"locale": "en-IN", "text": "The map is on the mat.", "rate": 85}]
+      "segments": [
+        {
+          "locale": "en-IN",
+          "text": "The map is on the mat.",
+          "rate": 85
+        }
+      ],
+      "direction": "Warm, natural, clear English reading model. Give every sound enough space."
     }
   ]
 }

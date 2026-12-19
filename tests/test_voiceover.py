@@ -23,6 +23,23 @@ class VoiceoverTests(unittest.TestCase):
         self.assertEqual(document.find(".//s:phoneme", namespace).attrib["ph"], "m")
         self.assertEqual(document.find(".//s:break", namespace).attrib["time"], "150ms")
 
+    def test_expression_controls_and_reading_guard(self):
+        profile = {"azure": "en-US-AndrewMultilingualNeural", "styles": ["cheerful"]}
+        segment = {"locale": "hi-IN", "text": "अरे!", "pitch": 7, "volume": -5,
+                   "style": "cheerful", "style_degree": 1.2}
+        spec = {"version": 1, "provider": "azure", "voices": {"guide": profile},
+                "lines": [{"id": "hello", "speaker": "guide", "role": "dialogue", "text": "Hello",
+                           "direction": "Playful", "segments": [segment]}]}
+        validated_lines(spec)
+        document = ET.fromstring(ssml(profile, [segment]))
+        self.assertEqual(document.find(".//{https://www.w3.org/2001/mstts}express-as").get("styledegree"), "1.2")
+        prosody = document.find(".//{http://www.w3.org/2001/10/synthesis}prosody")
+        self.assertEqual(prosody.get("pitch"), "+7%")
+        self.assertEqual(prosody.get("volume"), "-5%")
+        spec["lines"][0]["role"] = "word"
+        with self.assertRaisesRegex(StudioError, "neutral expression"):
+            validated_lines(spec)
+
     def test_phoneme_requires_ipa_or_recording(self):
         spec = {"version": 1, "provider": "local", "voices": {"sparky": {"local": {"en-IN": "Aman"}}},
                 "lines": [{"id": "sound-m", "speaker": "sparky", "text": "m", "role": "phoneme",
