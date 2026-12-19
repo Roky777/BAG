@@ -191,15 +191,17 @@ def produce(studio, project, operation, specification):
     """Execute a versioned auxiliary tool without approving a production stage."""
     root=studio.project_path(project)/"source"
     require(operation in {"build_rig","blender_export","spine_export","blender_author","rigby_author","opentoonz_render","synfig_render","browser_route","render_rig","character_review"},"Unknown tool operation.")
-    spec=load_spec(root,specification)
     task="capture" if operation in {"opentoonz_render","synfig_render"} else "art" if operation=="character_review" else "rig" if operation in {"build_rig","blender_export","spine_export","blender_author","rigby_author","render_rig"} else "playtest"
     run=uuid.uuid4().hex
     scratch=studio.project_path(project)/"runs"/run
-    scratch.mkdir(parents=True)
     log=scratch/"tool.log"
     with studio.connection(write=True) as db:
         project_row=studio._project(db,project)
+        studio._recover(db,project)
         require(not project_row["paused"],"Resume the project before running tools.")
+        require(not studio.has_active_run(db,project),"A task is already running for this project.")
+        spec=load_spec(root,specification)
+        scratch.mkdir(parents=True)
         db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",(run,project,task,"running",now(),None,os.getpid(),"{}"))
         studio._event(db,project,task,run,"running",f"{operation} started.")
     outputs=[]

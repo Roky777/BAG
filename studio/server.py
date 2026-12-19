@@ -100,10 +100,16 @@ class ControlCenter(HttpHandler):
         if path == "/api/project":
             return self.json(studio.snapshot(query("project")))
         if path == "/api/workspace":
-            from .workspace import available, file_payload, files
+            from .workspace import available, editable_file, file_payload, files
             root = studio.project_path(query("project"))
             if query("file"):
-                return self.json(file_payload(root, query("file")))
+                scope = query("scope", "game")
+                if query("download") == "1":
+                    file = editable_file(root, query("file"), scope)
+                    name = re.sub(r"[^a-zA-Z0-9_. -]", "_", file.name)
+                    return self.payload(file.read_bytes(), "application/octet-stream",
+                                        headers={"Content-Disposition": f'attachment; filename="{name}"'})
+                return self.json(file_payload(root, query("file"), scope))
             from .rig_editor import metadata
             try:
                 can_edit_rig = bool(metadata(root))
@@ -262,11 +268,12 @@ class ControlCenter(HttpHandler):
         if path == "/api/workspace":
             from .workspace import revise
             values = [body["project"], body["file"], body["digest"]]
+            scope = body.get("scope", "game")
             if body.get("undo") is True:
-                return revise(studio, *values), 200
+                return revise(studio, *values, scope=scope), 200
             content = (body["text"].encode("utf-8") if "text" in body else
                        base64.b64decode(body["content"], validate=True))
-            return revise(studio, *values, content), 200
+            return revise(studio, *values, content, scope=scope, replacement_name=body.get("replacementName")), 200
         if path == "/api/rig":
             from .rig_editor import edit
             return edit(studio, body["project"], body), 200

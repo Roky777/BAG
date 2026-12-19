@@ -1,7 +1,9 @@
+import json
+import os
 import tempfile
 import unittest
 
-from studio.runner import Studio, StudioError
+from studio.runner import Studio, StudioError, now
 from studio.workspace import available, file_payload, revise
 
 
@@ -42,3 +44,52 @@ class WorkspaceTests(unittest.TestCase):
             revise(self.studio, "sample", "settings.json", original["digest"], b'{"speed": 2}')
         (self.game / "private.json").symlink_to(self.root / "source" / "GDD.md")
         self.assertNotIn("private.json", {file["path"] for file in available(self.root)})
+
+    def test_declared_production_inputs_keep_their_scope_and_stage(self):
+        source = self.root / "source"
+        route_name = "production/playtest.json"
+        (source / route_name).write_text('{"steps":[]}')
+        (source / "production/private.json").write_text("{}")
+        files = available(self.root)
+        self.assertIn({"path": route_name, "mode": "text", "scope": "production",
+                       "section": "quality", "operation": "browser_route"}, files)
+        self.assertNotIn("production/private.json", {file["path"] for file in files})
+        original = file_payload(self.root, route_name, "production")
+        with self.studio.connection(write=True) as db:
+            db.execute("UPDATE tasks SET status='approved' WHERE project='sample'")
+        revised = revise(self.studio, "sample", route_name, original["digest"],
+                         b'{"steps":[{"action":"wait","ms":100}]}', scope="production")
+        self.assertTrue(revised["can_undo"])
+        tasks = {task["id"]: task["status"] for task in self.studio.snapshot("sample")["tasks"]}
+        self.assertEqual(tasks["capture"], "approved")
+        self.assertNotEqual(tasks["playtest"], "approved")
+        self.assertNotEqual(tasks["release"], "approved")
+
+    def test_native_scene_replacement_requires_same_format(self):
+        source = self.root / "source"
+        plan_path = source / "production/pipeline.json"
+        plan = json.loads(plan_path.read_text())
+        plan["cinematics"] = [{"editor": "synfig", "source": "production/scene.json"}]
+        plan_path.write_text(json.dumps(plan))
+        (source / "production/scene.json").write_text('{"source":"production/scene.sif"}')
+        name = "production/scene.sif"
+        (source / name).write_bytes(b"<canvas version='1.0'/>")
+        original = file_payload(self.root, name, "production")
+        self.assertEqual(original["mode"], "native")
+        with self.assertRaisesRegex(StudioError, "same authoring tool"):
+            revise(self.studio, "sample", name, original["digest"], b"changed", scope="production",
+                   replacement_name="scene.png")
+        edited = revise(self.studio, "sample", name, original["digest"], b"<canvas version='1.2'/>",
+                        scope="production", replacement_name="new-scene.sif")
+        self.assertTrue(edited["can_undo"])
+
+    def test_active_auxiliary_tool_blocks_source_edits_and_stage_runs(self):
+        with self.studio.connection(write=True) as db:
+            db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",
+                       ("tool-run", "sample", "rig", "running", now(), None, os.getpid(), "{}"))
+        original = file_payload(self.root, "settings.json")
+        with self.assertRaisesRegex(StudioError, "active tool job"):
+            revise(self.studio, "sample", "settings.json", original["digest"], b'{"speed": 2}')
+        with self.assertRaisesRegex(StudioError, "already running"):
+            self.studio.run_task("sample", "brief")
+        self.assertEqual(self.studio.next_task("sample")["action"], "wait")

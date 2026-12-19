@@ -73,7 +73,7 @@ def operations(change, exported):
 
 def ensure_idle(studio, db, project):
     studio._recover(db, project)
-    if any(row["status"] == "running" for row in studio._rows(db, project).values()):
+    if studio.has_active_run(db, project):
         raise StudioError("Wait for the active production task before saving a rig edit.")
 
 

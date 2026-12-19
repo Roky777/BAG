@@ -47,7 +47,7 @@ function filesize(size) {
 const isGood = state => ["validated", "approved"].includes(state);
 const latest = role => data.artifacts.find(artifact => artifact.role === role);
 const titleFor = id => data.tasks.find(task => task.id === id)?.title || "Project";
-const isRunning = () => data.tasks.some(task => task.status === "running");
+const isRunning = () => data.runs.some(run => run.status === "running");
 const formatBuild = artifact => artifact ? `${previewOrigin}/${artifact.id}/index.html` : "";
 function openBuildAction() {
   const web = data.artifacts.find(artifact => artifact.kind === "web_build");
@@ -173,67 +173,166 @@ function tests() {
       button("Run details", "run", run.id, "sm"))).join("") : empty("Run a pose or gameplay task to collect evidence.")}`;
 }
 
+const workSections = {
+  brief: {title:"Brief", tasks:["brief"], note:"Read the original GDD and review or update the agreed brief."},
+  art: {title:"Art", tasks:["character_design","art"], note:"Review the visual direction, replace game art, or submit editable source."},
+  scene: {title:"Scene & controls", tasks:["prototype"], note:"Play the current level and adjust its layout, camera, or controls in the game files."},
+  rig: {title:"Rig & placement", tasks:["rig"], note:"Adjust rest-pose joint placement or open the source rig in your authoring tool."},
+  animation: {title:"Animation", tasks:["rig","capture"], note:"Scrub clips, update a keyframe, and review the result in motion."},
+  audio: {title:"Audio", tasks:["audio"], note:"Replace working audio, review the cue sheet, and test timing in the game."},
+  cinematics: {title:"Cinematics", tasks:["capture"], note:"Open scenes and hand back corrected source files for the next render."},
+  quality: {title:"Testing", tasks:["rig","playtest","capture"], note:"Review evidence, edit test routes, and rerun eligible checks."},
+  release: {title:"Release", tasks:["release"], note:"Build and inspect the package after gameplay and capture reviews pass."},
+  tools: {title:"Tools & plan", tasks:[], note:"See which tools are available and edit the production plan."}
+};
+let workSection = "scene";
+let workInfo = null;
+
 function workbench() {
-  return `${heading("Play & edit", "Try the working game, make a small correction, and rerun the checks.")}
-    <section class="card" id="workbench" data-project="${e(project)}">
-      <div class="card-head"><h2>Working preview</h2><div class="actions">
-        <a class="button sm work-rig" id="work-rig" href="/rig-editor/?project=${e(encodeURIComponent(project))}" hidden>Edit rig &amp; animation</a>
-        ${button("Reload preview", "work-reload", "", "sm")}
-        <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
-      </div></div>
-      <div id="work-stage"><p class="copy">Finding the working game…</p></div>
-      <div class="work-footer card-body">
-        <div class="actions"><select id="work-file" aria-label="Editable game file"></select>
-          ${button("Open file", "work-edit", "", "primary")}</div>
-        <div class="actions" id="work-checks"></div>
+  return `${heading("Play & edit", "Review and revise the game through every production stage.")}
+    <div id="workbench" data-project="${e(project)}">
+      <div id="work-sections" class="work-sections" role="navigation" aria-label="Production workbench">
+        ${Object.entries(workSections).map(([id, section]) =>
+          `<a class="button sm" href="#workbench/${id}">${e(section.title)}</a>`).join("")}
       </div>
-    </section>`;
+      <div class="work-layout">
+        <section class="card work-preview">
+          <div class="card-head"><h2>Working preview</h2><div class="actions">
+            ${button("Reload preview", "work-reload", "", "sm")}
+            <a class="button sm" id="work-open" target="_blank" rel="noopener" hidden>Open in tab</a>
+          </div></div>
+          <div id="work-stage"><p class="copy">Finding the working game…</p></div>
+          <div class="card-body actions">${link("Build history", "#library", "sm")}</div>
+        </section>
+        <section class="card" id="work-controls" aria-label="Current production section"></section>
+      </div>
+    </div>`;
 }
 
 const workspaceURL = id => "/api/workspace?project=" + encodeURIComponent(id);
 const workingGame = id => `${previewOrigin}/work/${encodeURIComponent(id)}/index.html`;
 
-async function loadWorkbench() {
+async function loadWorkbench(reload = true) {
   const root = content.querySelector("#workbench");
   const id = project;
   if (!root) return;
   const result = await api(workspaceURL(id));
   if (!root.isConnected || id !== project) return;
+  workInfo = result;
   const stage = root.querySelector("#work-stage");
-  const link = root.querySelector("#work-open");
-  root.querySelector("#work-rig").hidden = !result.rigEditor;
-  link.hidden = !result.playable;
-  if (result.playable) {
+  const open = root.querySelector("#work-open");
+  open.hidden = !result.playable;
+  if (result.playable && (reload || !stage.querySelector("iframe"))) {
     const frame = document.createElement("iframe");
     frame.title = "Working game";
     frame.sandbox = "allow-scripts allow-same-origin allow-pointer-lock";
     frame.allowFullscreen = true;
-    frame.src = link.href = workingGame(id);
+    frame.src = open.href = workingGame(id);
     stage.replaceChildren(frame);
-  } else {
+  } else if (!result.playable) {
     stage.innerHTML = empty("The preview will appear when the first browser build is ready.");
   }
-  const picker = root.querySelector("#work-file");
-  const selected = picker.value;
-  picker.innerHTML = result.files.map(file => `<option value="${e(file.path)}">${e(file.path)}</option>`).join("");
-  if (result.files.some(file => file.path === selected)) picker.value = selected;
-  picker.disabled = !result.files.length;
-  root.querySelector('[data-action="work-edit"]').disabled = picker.disabled;
+  workbenchControls();
 }
 
-function workbenchChecks() {
-  const slot = content.querySelector("#work-checks");
-  if (!slot) return;
-  const candidate = ["playtest", "rig", "prototype"].map(id => data.tasks.find(task => task.id === id))
-    .find(task => task && !task.blocked_by.length && !task.missing.length);
-  const runnable = candidate && !isRunning() && !data.project.paused;
-  slot.innerHTML = (runnable ? button(candidate.id === "prototype" ? "Validate preview" : "Run checks", "execute", candidate.id) : "") +
-    link("Test results", "#tests") + link("Review versions", "#review");
+function sectionFiles(section) {
+  return (workInfo?.files ?? []).filter(file => {
+    if (file.scope === "production") {
+      return file.section === section || (section === "animation" && file.section === "rig");
+    }
+    const suffix = file.path.split(".").at(-1).toLowerCase();
+    if (section === "scene") return file.mode === "text";
+    if (section === "art") return ["png","webp","jpg","jpeg"].includes(suffix);
+    if (section === "audio") return ["wav","ogg","mp3","flac","m4a"].includes(suffix);
+    if (section === "cinematics") return ["mp4","webm"].includes(suffix);
+    return false;
+  });
 }
 
-async function openWorkingFile(path) {
+function sectionTask(task) {
+  const canRun = !task.blocked_by.length && !task.missing.length && !isRunning() && !data.project.paused;
+  const runLabel = {release:"Package game", playtest:"Run browser tests", rig:"Run rig checks", capture:"Capture gameplay",
+    prototype:"Validate preview", audio:"Run audio checks", character_design:"Run design review", brief:"Submit for review", art:"Submit for review"};
+  return `<div class="work-task">
+    <div class="work-task-name"><strong>${e(task.title)}</strong>${tag(task.status)}</div>
+    ${task.blocked_by.length ? `<small>Requires ${e(task.blocked_by.map(titleFor).join(", "))}</small>` : ""}
+    <div class="actions">
+      ${button(task.files ? "Inputs & details" : "Task details", "task", task.id, "sm")}
+      ${task.current ? button(task.status === "needs_review" ? "Review version" : "Run evidence", "run", task.current, "sm") : ""}
+      ${canRun && task.status !== "needs_review" ? button(runLabel[task.id] || "Run task", "execute", task.id, "sm primary") : ""}
+    </div></div>`;
+}
+
+function workbenchControls() {
+  const panel = content.querySelector("#work-controls");
+  if (!panel) return;
+  const section = workSections[workSection];
+  const oldPicker = panel.querySelector("#work-file");
+  const selected = oldPicker?.selectedOptions[0];
+  const paths = sectionFiles(workSection);
+  const matches = section.tasks.map(id => data.tasks.find(task => task.id === id)).filter(Boolean);
+  const revisions = new Set(matches.map(task => task.current).filter(Boolean));
+  const role = {
+    art: a => a.kind === "image" || a.role === "art_source",
+    rig: a => a.role === "rigby_source" || a.role === "rigby_pose" || a.kind === "report",
+    animation: a => ["image","video"].includes(a.kind),
+    audio: a => ["audio","document","report"].includes(a.kind),
+    cinematics: a => a.kind === "video" || /cinematic/.test(a.role),
+    quality: a => ["image","report"].includes(a.kind),
+    release: a => ["build","web_build","report"].includes(a.kind)
+  }[workSection];
+  const evidence = role ? data.artifacts.filter(asset => revisions.has(asset.run) && role(asset)).slice(0, 6) : [];
+  const rigLink = workInfo?.rigEditor && ["rig","animation"].includes(workSection)
+    ? link(workSection === "rig" ? "Edit rest pose" : "Edit animation clips",
+      `/rig-editor/?project=${encodeURIComponent(project)}&section=${workSection}`, "primary") : "";
+  panel.innerHTML = `<div class="card-head"><h2>${e(section.title)}</h2></div>
+    <div class="card-body work-controls-body">
+      <p class="copy">${e(section.note)}</p>
+      ${workSection === "brief" ? button("Read original GDD", "gdd") : ""}
+      ${rigLink}
+      ${["rig","animation"].includes(workSection) && workInfo && !workInfo.rigEditor
+        ? '<p class="copy">The visual editor is available once a Rigby2D character is integrated.</p>' : ""}
+      ${workSection === "tools" ? button("Available tools", "tools") : ""}
+      ${paths.length ? `<div class="work-files">${field("Working file", `<select id="work-file" aria-label="Editable file">
+        ${paths.map(file => `<option value="${e(file.path)}" data-scope="${e(file.scope)}" data-operation="${e(file.operation || "")}">${e(file.path)}</option>`).join("")}
+        </select>`)}<div class="actions">${button("Open file", "work-edit", "", "primary sm")}
+          ${button("Run selected tool", "work-produce", "", "sm")}</div></div>` : ""}
+      ${matches.map(sectionTask).join("")}
+      ${evidence.length ? `<div class="work-evidence"><h3>Current evidence</h3>
+        ${evidence.map(asset => `<div class="actions">${button(asset.name, "asset", asset.id, "sm")}
+          ${asset.kind === "web_build" ? link("Play package", formatBuild(asset), "sm", true) : ""}
+          ${["build","web_build"].includes(asset.kind) ? link("Download ZIP", asset.url + "?download=1", "sm") : ""}
+        </div>`).join("")}</div>` : ""}
+    </div>`;
+  if (selected) {
+    const picker = panel.querySelector("#work-file");
+    const match = [...(picker?.options ?? [])].find(option =>
+      option.value === selected.value && option.dataset.scope === selected.dataset.scope);
+    if (match) picker.selectedIndex = match.index;
+  }
+  workbenchToolAction();
+  for (const tab of content.querySelectorAll("#work-sections a")) {
+    if (tab.hash === "#workbench/" + workSection) tab.setAttribute("aria-current", "location");
+    else tab.removeAttribute("aria-current");
+  }
+}
+
+function workbenchToolAction() {
+  const run = content.querySelector('[data-action="work-produce"]');
+  if (!run) return;
+  const operation = content.querySelector("#work-file").selectedOptions[0]?.dataset.operation;
+  run.hidden = !operation;
+  run.disabled = isRunning() || data.project.paused;
+  const titles = {character_review:"Run design tool", browser_route:"Run this route", rigby_author:"Run Rigby2D",
+    render_rig:"Render rig", blender_author:"Run Blender", blender_export:"Export Blender rig",
+    spine_export:"Export Spine rig", opentoonz_render:"Render OpenToonz scene", synfig_render:"Render Synfig scene"};
+  run.textContent = titles[operation] || "Run selected tool";
+}
+
+async function openWorkingFile(path, scope) {
   const id = project;
-  const file = await api(workspaceURL(id) + "&file=" + encodeURIComponent(path));
+  const url = workspaceURL(id) + "&file=" + encodeURIComponent(path) + "&scope=" + encodeURIComponent(scope);
+  const file = await api(url);
   if (id !== project) return;
   const settings = simpleSettings(file);
   const body = settings ? settings.map(([key, value], index) => field(key,
@@ -247,8 +346,9 @@ async function openWorkingFile(path) {
     : file.mode === "text"
     ? field("Source", '<textarea name="text" class="source-editor" spellcheck="false"></textarea>')
     : field("Replacement file", `<input type="file" name="replacement" accept="${e("." + path.split(".").at(-1))}">`);
-  openDialog(path, `<form data-form="work-edit" data-path="${e(path)}" data-digest="${e(file.digest)}">
-    ${body}<div class="actions"><button class="button primary" type="submit" value="save">Save &amp; reload</button>
+  openDialog(path, `<form data-form="work-edit" data-path="${e(path)}" data-scope="${e(scope)}" data-digest="${e(file.digest)}">
+    ${body}<div class="actions"><button class="button primary" type="submit" value="save">${scope === "production" ? "Save source" : "Save &amp; reload"}</button>
+    ${link("Download file", url + "&download=1")}
     ${file.can_undo ? '<button class="button" type="submit" value="undo">Undo last edit</button>' : ""}</div></form>`);
   if (file.mode === "text" && !settings) dialog.querySelector("textarea").value = file.text;
 }
@@ -268,7 +368,7 @@ function simpleSettings(file) {
 
 function render() {
   document.querySelector("#breadcrumb").textContent = labels[view];
-  for (const a of document.querySelectorAll("nav a")) {
+  for (const a of document.querySelectorAll("#navigation a")) {
     if (a.hash === "#" + view) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
@@ -283,11 +383,11 @@ function render() {
     document.querySelector("#toolbar").innerHTML = button(data.project.paused ? "Resume runner" : "Pause runner", "pause", "", "quiet") +
       (view !== "overview" && view !== "library" ? openBuildAction() : button("Tools", "tools"));
     if (view === "workbench" && content.querySelector("#workbench")?.dataset.project === project) {
-      workbenchChecks();
+      workbenchControls();
     } else {
       content.innerHTML = {overview, workbench, pipeline, library, review: reviews, tests}[view]();
       if (view === "workbench") {
-        workbenchChecks();
+        workbenchControls();
         loadWorkbench().catch(error => flash(error.message, true));
       }
     }
@@ -381,10 +481,12 @@ async function refresh() {
   const requested = project;
   if (!requested) { data = null; render(); return; }
   const previousRun = data?.runs.find(run => run.id === selectedRun);
+  const refreshFiles = content.querySelector("#workbench")?.dataset.project === requested;
   const updated = await api("/api/project?project=" + encodeURIComponent(requested));
   if (requested !== project) return;
   data = updated;
   render();
+  if (refreshFiles) await loadWorkbench(false);
   const currentRun = data.runs.find(run => run.id === selectedRun);
   if (dialog.open && previousRun?.status === "running" && currentRun && currentRun.status !== "running") openRun(currentRun.id);
 }
@@ -394,6 +496,7 @@ async function connect(id) {
   clearTimeout(reconnectTimer);
   if (dialog.open) dialog.close();
   data = null;
+  workInfo = null;
   project = id;
   localStorage.setItem("game-studio-project", id || "");
   await refresh();
@@ -422,8 +525,9 @@ async function bootstrap() {
   await connect(initial);
 }
 function navigate() {
-  const hash = location.hash.slice(1);
-  view = Object.hasOwn(labels, hash) ? hash : "overview";
+  const [page, section] = location.hash.slice(1).split("/");
+  view = Object.hasOwn(labels, page) ? page : "overview";
+  workSection = Object.hasOwn(workSections, section) ? section : "scene";
   render();
 }
 function readBodyFile(file) {
@@ -444,7 +548,22 @@ document.addEventListener("click", async event => {
     if (action === "close") dialog.close();
     if (action === "gdd") openDialog("Game design document", `<pre>${e(data.project.gdd)}</pre>`);
     if (action === "work-reload") await loadWorkbench();
-    if (action === "work-edit") await openWorkingFile(content.querySelector("#work-file").value);
+    if (action === "work-edit") {
+      const option = content.querySelector("#work-file").selectedOptions[0];
+      await openWorkingFile(option.value, option.dataset.scope);
+    }
+    if (action === "work-produce") {
+      const option = content.querySelector("#work-file").selectedOptions[0];
+      const id = project;
+      target.disabled = true;
+      flash("Production tool running. Check the run history for evidence.");
+      const result = await api("/api/produce", {project:id, operation:option.dataset.operation, specification:option.value});
+      if (project === id) {
+        await refresh();
+        openRun(result.run);
+        flash(result.message, result.status === "failed");
+      }
+    }
     if (action === "task") openTask(id);
     if (action === "run") openRun(id);
     if (action === "asset") openAsset(id);
@@ -518,7 +637,7 @@ document.addEventListener("submit", async event => {
     }
     case "work-edit": {
       const id = project;
-      const edit = {project: id, file: form.dataset.path, digest: form.dataset.digest};
+      const edit = {project: id, file: form.dataset.path, scope: form.dataset.scope, digest: form.dataset.digest};
       const settings = Array.from(form.querySelectorAll("[data-key]"));
       if (control?.value === "undo") edit.undo = true;
       else if (settings.length) {
@@ -529,12 +648,14 @@ document.addEventListener("submit", async event => {
       else {
         if (!fields.replacement?.size || fields.replacement.size > 15 * 1024 * 1024)
           throw Error("Choose a replacement below 15 MB.");
+        edit.replacementName = fields.replacement.name;
         edit.content = await readBodyFile(fields.replacement);
       }
       await api("/api/workspace", edit);
       if (project !== id) break;
       dialog.close();
-      await Promise.all([refresh(), loadWorkbench()]);
+      await refresh();
+      if (edit.scope === "game") await loadWorkbench();
       flash(edit.undo ? "Previous version restored. Rerun the affected checks." : "Edit saved. Rerun the affected checks.");
       break;
     }
@@ -562,6 +683,9 @@ dialog.addEventListener("change", async event => {
   if (event.target.id === "gdd-file" && event.target.files[0]) {
     dialog.querySelector('[name="gdd"]').value = await event.target.files[0].text();
   }
+});
+content.addEventListener("change", event => {
+  if (event.target.id === "work-file") workbenchToolAction();
 });
 document.querySelector("#new-project").addEventListener("click", createDialog);
 projectSelect.addEventListener("change", () => connect(projectSelect.value).catch(error => flash(error.message, true)));

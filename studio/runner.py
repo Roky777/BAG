@@ -213,6 +213,9 @@ class Studio:
     def _rows(self, db, project):
         return {row["task"]: dict(row) for row in db.execute("SELECT * FROM tasks WHERE project=?", (project,))}
 
+    def has_active_run(self, db, project):
+        return db.execute("SELECT 1 FROM runs WHERE project=? AND status='running' LIMIT 1", (project,)).fetchone() is not None
+
     def _missing(self, db, project, definition):
         present = {row["role"] for row in db.execute("SELECT role FROM inputs WHERE project=? AND task=?",
                                                     (project, definition["id"]))}
@@ -258,6 +261,10 @@ class Studio:
         data = self.snapshot(project)
         if data["project"]["paused"]:
             return {"action": "resume_project"}
+        active = next((run for run in data["runs"] if run["status"] == "running"), None)
+        if active and not any(task["status"] == "running" for task in data["tasks"]):
+            return {"action": "wait", "run": active["id"],
+                    "task": next(task for task in data["tasks"] if task["id"] == active["task"])}
         for state, action in (("running", "wait"), ("needs_review", "record_review"),
                               ("failed", "inspect_failure"), ("changes_requested", "make_changes"),
                               ("ready", "run_task"), ("needs_input", "submit_artifact")):
@@ -321,7 +328,7 @@ class Studio:
             self._project(db, project)
             self._recover(db, project)
             states = self._rows(db, project)
-            if any(row["status"] == "running" for row in states.values()):
+            if self.has_active_run(db, project):
                 raise StudioError("Wait for the active tool job before changing project inputs.")
             old = db.execute("""SELECT a.digest,a.id FROM inputs i JOIN artifacts a ON a.id=i.artifact
                               WHERE i.project=? AND i.task=? AND i.role=?""", (project, task, role)).fetchone()
@@ -354,7 +361,7 @@ class Studio:
             state = states[task]
             if info["paused"]:
                 raise StudioError("Resume the project before running a task.")
-            if any(row["status"] == "running" for row in states.values()):
+            if self.has_active_run(db, project):
                 raise StudioError("A task is already running for this project.")
             blocked = [dep for dep in definition["dependencies"] if states[dep]["status"] not in STATES_GOOD]
             if blocked:

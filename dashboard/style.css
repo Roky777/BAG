@@ -113,10 +113,19 @@ pre{margin:0;background:#272137;color:#f4e9ff;padding:14px;border-radius:8px;ove
 #work-stage{background:#211a2d;color:#ded4ed}
 #work-stage iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#181223}
 #work-stage>.copy{padding:22px}
-#work-open[hidden],#work-rig[hidden]{display:none}
-.work-footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-.work-footer select{max-width:min(390px,65vw);padding:8px;border:1px solid var(--border);border-radius:7px;color:var(--ink);background:white}
+.work-sections{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.work-sections a[aria-current=location]{color:var(--accent-strong);border-color:#bda9f0;background:var(--accent-soft)}
+.work-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);align-items:start;gap:16px}
+.work-layout .card{min-width:0}
+.work-controls-body,.work-files,.work-evidence{display:grid;gap:10px;justify-items:start}
+.work-files,.work-files>.form-field{width:100%}
+.work-files select{width:100%}
+.work-task{width:100%;display:grid;gap:7px;padding:10px 0;border-top:1px solid var(--border)}
+.work-task-name{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.work-task-name strong{font-size:13px;line-height:1.4}
+.work-evidence button{white-space:normal;text-align:left;min-width:0;overflow-wrap:anywhere}
 .form-field textarea.source-editor{min-height:320px;font:13px/1.5 ui-monospace,monospace;tab-size:2}
+@media(max-width:1100px){.work-layout{grid-template-columns:1fr}}
 @media(max-width:1080px){.stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:770px){body{display:block}.sidebar{height:auto;position:relative;padding:14px 16px;gap:12px}.sidebar-footer{display:flex;justify-content:space-between;align-items:center}.project-switch{max-width:460px}nav{display:flex;overflow:auto;gap:5px}nav a{white-space:nowrap;padding:8px 9px}header{height:55px}#content{padding-top:22px}.twocol{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{padding:22px;min-height:235px}.stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.section-head{align-items:flex-start;flex-direction:column}.stage-grid{grid-template-columns:1fr}.stat{padding:12px}.hero .button{white-space:normal}#toolbar .button{font-size:11px}}
