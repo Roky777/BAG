@@ -355,6 +355,9 @@ def execute_task(definition, root, scratch, submitted):
     if kind == "audio":
         outputs, report = audio_report(scratch, log, submitted["cue"][0])
         return imported + outputs, report
+    if kind.startswith("production_"):
+        from .pipeline import execute_pipeline
+        return execute_pipeline(kind, root, scratch, log)
     if kind.startswith("web_"):
         from .web import execute_web
         return execute_web(kind, game, scratch, log)

@@ -31,31 +31,34 @@ def staging_server(directory):
             thread.join()
 
 
-def package_game(game, scratch):
+def game_files(game):
     source = game / "dist" if (game / "dist" / "index.html").is_file() else game
     if not (source / "index.html").is_file():
         raise StudioError("Add a browser entry at source/game/index.html or source/game/dist/index.html.")
+    for current, directories, files in os.walk(source):
+        directories[:] = sorted(name for name in directories if not name.startswith(".")
+                                and name not in {"node_modules", "tests"} and
+                                not (Path(current) / name).is_symlink())
+        for name in sorted(files):
+            file = Path(current) / name
+            if name.startswith(".") or file.is_symlink() or name == "toolkit.json":
+                continue
+            if file.suffix.lower() in {".html",".js",".mjs",".css",".json",".png",".webp",".jpg",".jpeg",
+                    ".svg",".avif",".ico",".wav",".mp3",".ogg",".woff",".woff2",".ttf",".wasm",".map",".webmanifest",".mp4",".webm",".atlas",".ktx2",".bin",".dat"}:
+                yield file, file.relative_to(source)
+
+
+def package_game(game, scratch):
     bundle = scratch / "site"
     bundle.mkdir()
     size = 0
     with zipfile.ZipFile(scratch / "Browser game.zip", "w", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as package:
-        for current, directories, files in os.walk(source):
-            directories[:] = sorted(name for name in directories if not name.startswith(".")
-                                    and name not in {"node_modules", "tests"} and
-                                    not (Path(current) / name).is_symlink())
-            for name in sorted(files):
-                file = Path(current) / name
-                if name.startswith(".") or file.is_symlink() or name == "toolkit.json":
-                    continue
-                if file.suffix.lower() not in {".html",".js",".mjs",".css",".json",".png",".webp",".jpg",".jpeg",
-                        ".svg",".avif",".ico",".wav",".mp3",".ogg",".woff",".woff2",".ttf",".wasm",".map",".webmanifest",".mp4",".webm",".atlas",".ktx2",".bin",".dat"}:
-                    continue
-                relative = file.relative_to(source)
-                dest = bundle / relative
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(file, dest)
-                size += file.stat().st_size
-                package.write(dest, relative.as_posix())
+        for file, relative in game_files(game):
+            dest = bundle / relative
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(file, dest)
+            size += dest.stat().st_size
+            package.write(dest, relative.as_posix())
     return bundle, scratch / "Browser game.zip", size
 
 
@@ -90,7 +93,7 @@ def motion_sheet(scratch, route, path, log, seconds):
     return target
 
 
-def execute_web(kind, game, scratch, log):
+def execute_web(kind, game, scratch, log, pose_checks=None):
     bundle, package, size = package_game(game, scratch)
     manifest = game / "toolkit.json"
     config = json.loads(manifest.read_text()) if manifest.is_file() else {}
@@ -109,7 +112,7 @@ def execute_web(kind, game, scratch, log):
         if kind in ("web_poses", "web_playtest"):
             mode = kind.removeprefix("web_")
             report = chrome_report(url, mode, scratch, log)
-            required = {"weighted_mesh","reach","recovery"} if mode == "poses" else {
+            required = set(pose_checks or ["weighted_mesh","reach","recovery"]) if mode == "poses" else {
                 "launch","contact","failure","retry","finish","save"}
             actual = report.get("checks", [])
             if (not isinstance(actual, list) or any(not isinstance(item, dict) or

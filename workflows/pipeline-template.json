@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "art_direction": "",
+  "reference_qualities": "",
+  "target_devices": "",
+  "budgets": {"max_package_bytes": 20000000, "max_ready_ms": 5000},
+  "design": {
+    "kind": "character",
+    "source": "production/character-plan.json"
+  },
+  "animation": {
+    "method": "native_rig",
+    "reason": "",
+    "source": "production/character-rig.json",
+    "checks": ["weighted_mesh", "reach", "recovery"]
+  },
+  "persistence": "not_applicable",
+  "routes": [
+    {
+      "name": "primary",
+      "source": "production/playtest.json",
+      "coverage": ["launch", "core_action", "success", "failure", "retry"]
+    }
+  ]
+}

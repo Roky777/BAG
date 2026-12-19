@@ -17,7 +17,7 @@ PROJECT = "skyline-relay-web"
 
 def load(studio):
     if not any(project["id"] == PROJECT for project in studio.projects()):
-        studio.start_project(PROJECT, "Skyline Relay · Web", (WEB / "GDD.md").read_text())
+        studio.start_project(PROJECT, "Skyline Relay · Web", (WEB / "GDD.md").read_text(), "web-2d")
     game = studio.project_path(PROJECT) / "source" / "game"
     shutil.copytree(WEB / "game", game, dirs_exist_ok=True)
     shutil.copytree(WEB / "production", game.parent / "production", dirs_exist_ok=True)

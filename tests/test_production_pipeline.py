@@ -1,0 +1,90 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from studio.runner import Studio, StudioError, now
+from studio.pipeline import design_fingerprint, game_fingerprint, route_fingerprint, selected_plan
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ProductionPipelineTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.studio = Studio(self.temp.name)
+        self.studio.start_project("pipeline", "Pipeline", "Original browser puzzle with a clear goal.")
+        self.source = self.studio.project_path("pipeline")/"source"
+        self.game = self.source/"game"
+        (self.game/"index.html").write_text("<title>Pipeline fixture</title>")
+        (self.source/"board.png").write_bytes((ROOT/"examples/character-development/pip-model-sheet.png").read_bytes())
+        self.plan = {
+            "version":1,"art_direction":"Flat original cartoon art","reference_qualities":"Readable motion",
+            "target_devices":"Landscape browser","budgets":{"max_package_bytes":1000000,"max_ready_ms":5000},
+            "design":{"kind":"environment","source":"board.png"},
+            "animation":{"method":"custom","source":"future-motion.zip","reason":"Procedural motion","checks":["contact","recovery"]},
+            "routes":[{"name":"normal","source":"production/future-route.json",
+                       "coverage":["launch","core_action","success","failure","retry"]}],
+            "persistence":"not_applicable"}
+        self.write_plan()
+
+    def write_plan(self):
+        (self.source/"production/pipeline.json").write_text(json.dumps(self.plan))
+
+    def approved(self, task, **details):
+        run="approved-"+task
+        with self.studio.connection(write=True) as db:
+            db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?)",
+                       (run,"pipeline",task,"approved",now(),now(),0,json.dumps(details)))
+            db.execute("UPDATE tasks SET status='approved',current=? WHERE project=? AND task=?",(run,"pipeline",task))
+
+    def test_design_can_be_reviewed_before_rig_and_routes_exist(self):
+        self.assertEqual(selected_plan(self.source)["animation"]["method"],"custom")
+        self.approved("brief")
+        self.approved("prototype")
+        result=self.studio.run_task("pipeline","character_design")
+        self.assertEqual(result["status"],"needs_review")
+        self.assertEqual(result["design_fingerprint"],design_fingerprint(self.source))
+        self.assertTrue(result["artifacts"])
+        self.assertNotEqual(self.studio.next_task("pipeline")["action"],"complete")
+
+    def test_selection_requires_coverage(self):
+        self.plan["routes"][0]["coverage"].remove("retry")
+        self.write_plan()
+        with self.assertRaisesRegex(StudioError,"failure and retry"):
+            selected_plan(self.source)
+
+    def test_release_rejects_changed_build_and_plan(self):
+        self.approved("character_design",design_fingerprint=design_fingerprint(self.source))
+        fingerprint=game_fingerprint(self.game)
+        self.approved("capture",game_fingerprint=fingerprint)
+        self.approved("playtest",game_fingerprint=fingerprint)
+        (self.game/"notes.md").write_text("Excluded from game bundle")
+        self.assertEqual(game_fingerprint(self.game),fingerprint)
+        (self.game/"index.html").write_text("<title>Unreviewed change</title>")
+        with self.assertRaisesRegex(StudioError,"game changed after capture"):
+            self.studio.run_task("pipeline","release")
+        self.plan["animation"]["method"]="drawn"
+        self.write_plan()
+        with self.assertRaisesRegex(StudioError,"approved design or animation method changed"):
+            self.studio.run_task("pipeline","release")
+
+    def test_release_rejects_changed_test_route(self):
+        route=self.source/"production/future-route.json"
+        route.write_text('{"steps":[{"action":"assert_text","selector":"#state","text":"ready"}]}')
+        self.approved("character_design",design_fingerprint=design_fingerprint(self.source))
+        fingerprint=game_fingerprint(self.game)
+        self.approved("capture",game_fingerprint=fingerprint)
+        self.approved("playtest",game_fingerprint=fingerprint,route_fingerprint=route_fingerprint(self.source))
+        route.write_text('{"steps":[{"action":"assert_text","selector":"#state","text":"changed"}]}')
+        with self.assertRaisesRegex(StudioError,"independent test routes changed"):
+            self.studio.run_task("pipeline","release")
+
+    def test_legacy_reference_workflow_kept(self):
+        self.studio.start_project("legacy", "Legacy", "Original demo.", "web-2d")
+        self.assertNotIn("character_design",{t["id"] for t in self.studio.snapshot("legacy")["tasks"]})
+
+
+if __name__=="__main__":
+    unittest.main()

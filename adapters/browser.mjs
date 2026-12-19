@@ -70,12 +70,15 @@ try {
   }
   await send("Page.enable");
   await send("Runtime.enable");
-  await send("Emulation.setDeviceMetricsOverride", {width:960,height:540,deviceScaleFactor:1,mobile:false});
+  const routeSpec = mode==="route" ? JSON.parse(await readFile(secondsText,"utf8")) : null;
+  const viewport=routeSpec?.viewport||{width:960,height:540};
+  if(![viewport.width,viewport.height].every(v=>Number.isInteger(v)&&v>=240&&v<=2560))throw Error("Invalid test viewport");
+  await send("Emulation.setDeviceMetricsOverride", {width:viewport.width,height:viewport.height,deviceScaleFactor:1,mobile:viewport.mobile===true});
   await send("Page.navigate",{url});
   await waitFor(mode === "route" ? "document.readyState === 'complete' && location.pathname.endsWith('index.html')" : "document.readyState === 'complete' && !!window.gameToolkit?.ready");
   let report;
   if (mode === "route") {
-    const {steps} = JSON.parse(await readFile(secondsText,"utf8"));
+    const {steps} = routeSpec;
     const checks=[];
     for (const [i,step] of steps.entries()) {
       const selector=JSON.stringify(step.selector);
@@ -89,24 +92,44 @@ try {
         if(typeof key!=="string"||typeof code!=="string") throw Error("Invalid key");
         const vk={Space:32,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Enter:13,Escape:27}[code]|| (key.length===1?key.toUpperCase().charCodeAt(0):0);
         await send("Input.dispatchKeyEvent",{type:step.action==="key_down"?"keyDown":"keyUp",key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
-      } else if (step.action==="click") {
-        if(!await evaluate(visible))throw Error("Click target is absent or hidden");
-        const p=await evaluate("(()=>{const r="+node+".getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
-        await send("Input.dispatchMouseEvent",{type:"mousePressed",...p,button:"left",clickCount:1});
-        await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p,button:"left",clickCount:1});
-      } else if(step.action==="assert_text"||step.action==="assert_visible") {
-        const actual=step.action==="assert_text"?await evaluate("("+node+")?.textContent?.trim()??null"):await evaluate(visible);
-        const expected=step.action==="assert_text"?step.text:step.visible!==false;
-        checks.push({id:"step_"+(i+1),passed:actual===expected,actual,expected});
+      } else if (["click","pointer_down","pointer_up"].includes(step.action)) {
+        let p;
+        if(step.selector){
+          if(!await evaluate(visible))throw Error("Click target is absent or hidden");
+          p=await evaluate("(()=>{const r="+node+".getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+        } else {
+          if(!Number.isFinite(step.x)||!Number.isFinite(step.y)||step.x<0||step.y<0||step.x>=viewport.width||step.y>=viewport.height)throw Error("Invalid pointer coordinate");
+          p={x:step.x,y:step.y};
+        }
+        if(step.action!=="pointer_up")await send("Input.dispatchMouseEvent",{type:"mousePressed",...p,button:"left",clickCount:1});
+        if(step.action!=="pointer_down")await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p,button:"left",clickCount:1});
+      } else if(step.action==="reload") {
+        await send("Page.reload");
+        await waitFor("document.readyState === 'complete' && location.pathname.endsWith('index.html')");
+      } else if(["assert_text","assert_visible","assert_storage"].includes(step.action)) {
+        const expression=step.action==="assert_text"?"("+node+")?.textContent?.trim()??null":
+          step.action==="assert_visible"?visible:"localStorage.getItem("+JSON.stringify(step.key)+")";
+        const expected=step.action==="assert_text"?step.text:step.action==="assert_visible"?step.visible!==false:step.value;
+        const timeout=step.timeout_ms??0;
+        if(!Number.isFinite(timeout)||timeout<0||timeout>10000)throw Error("Invalid assertion timeout");
+        if(step.action==="assert_storage" && (typeof step.key!=="string" || (typeof expected!=="string" && expected!==null)))throw Error("Invalid storage assertion");
+        const until=Date.now()+timeout;
+        let actual;
+        do {
+          actual=await evaluate(expression);
+          if(actual===expected||Date.now()>=until)break;
+          await new Promise(r=>setTimeout(r,50));
+        }while(true);
+        checks.push({id:"step_"+(i+1),passed:actual===expected,actual,expected,action:step.action});
       } else if(step.action==="screenshot") {
         await shot(join(output,"route-"+String(i+1).padStart(3,"0")+".png"));
       } else throw Error("Unknown action: "+step.action);
     }
     if(!checks.length) throw Error("A route needs at least one assertion.");
     await shot(join(output,"route-final.png"));
-    report={checks,evidence:"External CDP input and DOM assertions",steps:steps.length};
+    report={checks,evidence:"External CDP input and observed browser assertions",steps:steps.length,viewport};
   } else if (mode === "preview") {
-    report = await evaluate("({title:document.title, ready:performance.now(), entry:location.pathname, ...gameToolkit.observe()})");
+    report = await evaluate("({...gameToolkit.observe(), title:document.title, ready:performance.now(), entry:location.pathname})");
     await shot(join(output, "opening.png"));
     await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
     await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");

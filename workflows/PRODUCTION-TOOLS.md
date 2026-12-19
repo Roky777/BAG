@@ -1,6 +1,6 @@
 # Browser game production tools
 
-The runner exposes the same operations through the terminal and MCP. Tool runs save evidence in the dashboard project history and artifact library. A successful tool execution records technical validation. The developer can still request changes to the visual result.
+The [default production pipeline](PRODUCTION-PIPELINE.md) executes the selected tools during their workflow stages. The operations are also exposed individually through the terminal and MCP. Tool runs save evidence in the dashboard project history and artifact library. A successful tool execution records technical validation. The developer can still request changes to the visual result.
 
 ## Character pipeline
 

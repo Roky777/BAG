@@ -1,0 +1,155 @@
+{
+  "name": "JavaScript production pipeline",
+  "version": 1,
+  "tasks": [
+    {
+      "id": "brief",
+      "title": "Confirm the game brief",
+      "stage": "Design",
+      "kind": "submit",
+      "dependencies": [],
+      "review": true,
+      "files": {
+        "brief": {
+          "extensions": [
+            ".md"
+          ],
+          "label": "Game brief and decisions"
+        }
+      },
+      "instructions": "Clarify the first 30 seconds, core loop, inputs and target devices, reference qualities, original art direction, and what the first playable must prove. Agree on visual quality references, playing devices, performance budgets and required content. Author production/pipeline.json using the documented contract."
+    },
+    {
+      "id": "prototype",
+      "title": "Make the first browser playable",
+      "stage": "Prototype",
+      "kind": "web_preview",
+      "dependencies": [
+        "brief"
+      ],
+      "review": true,
+      "instructions": "Create the JavaScript game in source/game. Use its actual browser entry to demonstrate a goal, core action, failure and retry. Launch the staged build in Chrome and collect a gameplay frame."
+    },
+    {
+      "id": "character_design",
+      "title": "Approve visual development and tool selection",
+      "stage": "Design",
+      "kind": "production_design",
+      "dependencies": [
+        "prototype"
+      ],
+      "review": true,
+      "instructions": "Choose animation and asset authoring tools suited to the GDD. Create the model sheet and key poses, or a visual development board for a game without a character. Run this task to execute the actual design review and inspect the rendered evidence before rigging."
+    },
+    {
+      "id": "art",
+      "title": "Review character and art direction",
+      "stage": "Production",
+      "kind": "submit",
+      "dependencies": [
+        "character_design"
+      ],
+      "review": true,
+      "files": {
+        "concept": {
+          "extensions": [
+            ".png",
+            ".webp",
+            ".jpg",
+            ".jpeg"
+          ],
+          "label": "Character concept"
+        },
+        "art_source": {
+          "extensions": [
+            ".zip",
+            ".kra",
+            ".ora",
+            ".psd"
+          ],
+          "label": "Editable character art and rig source"
+        },
+        "provenance": {
+          "extensions": [
+            ".json"
+          ],
+          "label": "Asset provenance"
+        }
+      },
+      "instructions": "Build final layered or frame-based art from the approved model sheet. Submit editable source, concept and provenance. Include face controls, joint overlap and action drawings where appropriate."
+    },
+    {
+      "id": "rig",
+      "title": "Test animation and contact",
+      "stage": "Production",
+      "kind": "production_animation",
+      "dependencies": [
+        "art"
+      ],
+      "instructions": "Execute the selected native rig, Blender or Spine adapter when that technique is chosen. For drawn or custom animation, inspect the actual in-game animated artwork. Run the browser pose checks and review contact, acting and transitions before advancing.",
+      "review": true
+    },
+    {
+      "id": "audio",
+      "title": "Inspect music and sound cues",
+      "stage": "Production",
+      "kind": "audio",
+      "dependencies": [
+        "prototype"
+      ],
+      "files": {
+        "cue": {
+          "extensions": [
+            ".wav",
+            ".ogg",
+            ".mp3",
+            ".flac"
+          ],
+          "label": "Gameplay sound cue"
+        },
+        "cue_sheet": {
+          "extensions": [
+            ".md"
+          ],
+          "label": "Cue sheet and sourcing notes"
+        }
+      },
+      "instructions": "Document sound events, track sources, and verify timing and mix in the game. Deliver a brief for any audio that requires a different creator or tool. Review the real cues and music mix against the action in the playable build.",
+      "review": true
+    },
+    {
+      "id": "capture",
+      "title": "Review animation and the game together",
+      "stage": "Production",
+      "kind": "web_capture",
+      "dependencies": [
+        "rig",
+        "audio"
+      ],
+      "review": true,
+      "instructions": "Read workflows/ANIMATION-REVIEW.md and select relevant motion references from the 50-game study. Show an uncut gameplay route, a close-up of the same rig, and the generated contact sheets. Check character fit, anticipation, contact, emotion, camera readability and recovery after failure. Record creative feedback against an exact version or timestamp. Review the final game as a whole at its intended playing size. Record any feedback and recapture after making changes."
+    },
+    {
+      "id": "playtest",
+      "title": "Verify browser gameplay and saves",
+      "stage": "Quality",
+      "kind": "production_playtest",
+      "dependencies": [
+        "capture"
+      ],
+      "instructions": "Execute the project\u2019s independent browser routes using real Chrome keyboard or pointer input. Cover launch, core action, success, failure, retry and persistence when relevant. Inspect screenshots, observed assertions and the same build that was approved in capture.",
+      "review": true
+    },
+    {
+      "id": "release",
+      "title": "Package the self-contained web game",
+      "stage": "Release",
+      "kind": "production_release",
+      "dependencies": [
+        "capture",
+        "playtest"
+      ],
+      "instructions": "Package and measure the exact reviewed build. Verify both creative capture and independent route evidence match the current game files. Launch the release ZIP."
+    }
+  ]
+}

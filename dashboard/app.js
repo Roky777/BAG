@@ -163,11 +163,11 @@ function tests() {
   const reports = data.runs.filter(run => Array.isArray(run.details.checks) ||
     (run.task === "release" && Array.isArray(run.details.targets)) ||
     (["rig","playtest","release"].includes(run.task) && run.status === "failed"));
-  return `${heading("Test evidence", "Inspect native pose checks, simulated gameplay routes, and package validation.")}
+  return `${heading("Test evidence", "Inspect character reviews, in-game motion checks, independent input routes and package validation.")}
     ${reports.length ? reports.map(run => card(titleFor(run.task), `<div class="card-body"><small>${e(date(run.finished || run.started))}
       · ${e(run.details.evidence || run.details.message)}</small>
       ${run.details.checks ? run.details.checks.map(check => `<div class="list-row"><span><strong>${e(check.id.replaceAll("_", " "))}</strong>
-        <small>${e(check.detail)}</small></span>${tag(check.passed ? "passed" : "failed")}</div>`).join("") : tag(run.status)}
+        <small>${e(check.detail || (Object.hasOwn(check,"actual") ? "Observed " + JSON.stringify(check.actual) + " · Expected " + JSON.stringify(check.expected ?? check.expected_max) : check.intent || ""))}</small></span>${tag(check.passed ? "passed" : "failed")}</div>`).join("") : tag(run.status)}
       ${run.details.targets ? `<p class="copy">Packages: ${e(run.details.targets.join(", ") || "None")}</p>` : ""}
       ${run.details.launched?.length ? `<p class="copy">Native launch: ${e(run.details.launched.join(", "))}</p>` : ""}</div>`,
       button("Run details", "run", run.id, "sm"))).join("") : empty("Run a pose or gameplay task to collect evidence.")}`;

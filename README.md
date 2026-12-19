@@ -31,7 +31,7 @@ python3 studioctl.py submit my-game brief brief /path/to/agreed-brief.md
 python3 studioctl.py run my-game brief
 ```
 
-The runner returns the game directory. Build a portable static entry there, make the art and animation handoffs, and connect the game’s inspection routes as described in the playbook. The developer reviews real builds and specific captures. Approved versions remain available during revisions.
+New projects use the [production pipeline](workflows/PRODUCTION-PIPELINE.md) and its editable tool-selection plan. Design approval, selected animation tooling, audio and capture reviews, independent input routes and same-build package validation are part of the workflow. The runner returns the game directory. Build a portable static entry there, make the art and animation handoffs, and connect the game’s inspection routes as described in the playbook. The developer reviews real builds and specific captures. Approved versions remain available during revisions.
 
 Projects, logs, revisions, and artifacts are in `.studio/` by default. Use `--home /path/to/workspace` before the subcommand to choose another location. The browser preview runs on a separate loopback origin, and the release task produces a ZIP for static hosting. Existing Godot projects can still be reopened through their original workflow. [Legacy Godot integration](workflows/GODOT.md)
 

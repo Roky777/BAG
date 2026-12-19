@@ -30,7 +30,7 @@ class WorkflowTests(unittest.TestCase):
         return self.studio.run_task("clockwork-garden", task, **kwargs)
 
     def test_requires_inputs_and_persists_reviews_across_restart(self):
-        self.assertEqual(self.studio.snapshot("clockwork-garden")["project"]["workflow"], "web-2d")
+        self.assertEqual(self.studio.snapshot("clockwork-garden")["project"]["workflow"], "web-production")
         with self.assertRaisesRegex(StudioError, "Provide these inputs"):
             self.run_task()
         self.submit()

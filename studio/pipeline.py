@@ -1,0 +1,150 @@
+"""Execute the selected production tools as workflow stages."""
+from pathlib import Path
+import json
+import hashlib
+
+from .runner import StageError, StudioError
+from .tools import record, capabilities
+
+
+def game_fingerprint(game):
+    """Fingerprint game inputs, excluding generated caches and inspection metadata."""
+    from .runner import read_digest
+    from .web import game_files
+    parts = [(relative.as_posix(), read_digest(path)) for path,relative in game_files(game)]
+    return hashlib.sha256(json.dumps(sorted(parts)).encode()).hexdigest()
+
+
+def selected_plan(source):
+    from .production import load_spec, require, ident
+    spec = load_spec(source,"production/pipeline.json")
+    require(spec.get("version")==1,"Production pipeline version must be 1.")
+    for key in ("art_direction","reference_qualities","target_devices"):
+        require(isinstance(spec.get(key),str) and bool(spec[key].strip()),"Describe "+key+" in the production plan.")
+    budget=spec.get("budgets")
+    require(isinstance(budget,dict) and all(type(budget.get(key)) is int and budget[key]>0 for key in ("max_package_bytes","max_ready_ms")),
+            "Agree positive package size and local ready-time budgets.")
+    design = spec.get("design")
+    require(isinstance(design,dict) and design.get("kind") in {"character","environment"},"Select a character or environment design review.")
+    require(isinstance(design.get("source"),str) and bool(design["source"].strip()),"Name the design source file.")
+    motion=spec.get("animation")
+    require(isinstance(motion,dict) and motion.get("method") in {"native_rig","blender","spine","drawn","custom"},"Select an animation method.")
+    require(isinstance(motion.get("reason"),str) and bool(motion["reason"].strip()),"Explain why the animation method fits the game.")
+    require(isinstance(motion.get("source"),str) and bool(motion["source"].strip()),"Name the planned animation source file.")
+    checks=motion.get("checks")
+    require(isinstance(checks,list) and len(checks)>=2 and all(ident(n) for n in checks) and len(set(checks))==len(checks),"Name at least two distinct game-specific animation checks.")
+    routes=spec.get("routes")
+    require(isinstance(routes,list) and 1<=len(routes)<=12,"Provide 1–12 independent browser routes.")
+    coverage=set()
+    for route in routes:
+        require(isinstance(route,dict) and ident(route.get("name")),"Each route needs a name.")
+        require(isinstance(route.get("source"),str) and bool(route["source"].strip()),"Name the planned route source file.")
+        labels=route.get("coverage")
+        require(isinstance(labels,list) and all(isinstance(label,str) for label in labels),"Give the route coverage labels.")
+        coverage.update(labels)
+    require(len({r["name"] for r in routes})==len(routes),"Route names must be unique.")
+    require({"launch","core_action","success","failure","retry"}<=coverage,"Plan routes covering launch, core action, success, failure and retry.")
+    require(spec.get("persistence") in {"required","not_applicable"},"State whether persistence applies.")
+    if spec["persistence"]=="required":
+        require("persistence" in coverage,"Plan a persistence route.")
+    return spec
+
+
+def design_fingerprint(source):
+    from .production import local_file, load_spec
+    from .runner import read_digest
+    plan = selected_plan(source)
+    subset = {key:plan[key] for key in ("art_direction","reference_qualities","target_devices","budgets","design","animation")}
+    design = plan["design"]
+    if design["kind"] == "character":
+        design_source = load_spec(source,design["source"])
+        subset["design_files"] = [read_digest(local_file(source,path)) for path in
+                                  [design["source"],design_source.get("model_sheet"),design_source.get("pose_sheet")]]
+    else:
+        subset["design_files"] = [read_digest(local_file(source,design["source"]))]
+    return hashlib.sha256(json.dumps(subset,sort_keys=True).encode()).hexdigest()
+
+
+def route_fingerprint(source):
+    from .production import local_file
+    from .runner import read_digest
+    plan=selected_plan(source)
+    data={"persistence":plan["persistence"],"routes":plan["routes"],
+          "files":[read_digest(local_file(source,route["source"],{".json"})) for route in plan["routes"]]}
+    return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
+
+
+def execute_pipeline(kind, root, scratch, log):
+    from .production import load_spec, local_file, render_rig, blender_export, spine_export, browser_route
+    from .character import character_review
+    from .web import execute_web
+    source=root/"source"
+    game=source/"game"
+    plan=selected_plan(source)
+    outputs=[]
+    report={"tool_selection":plan["animation"]["method"]}
+    if kind=="production_design":
+        report["design_fingerprint"]=design_fingerprint(source)
+        design=plan["design"]
+        if design["kind"]=="character":
+            outputs,detail=character_review(source,load_spec(source,design["source"]),scratch,log)
+            report.update(detail)
+        else:
+            board=local_file(source,design["source"],{".png",".webp",".jpg",".jpeg"})
+            from PIL import Image
+            with Image.open(board) as image:
+                image.verify()
+            outputs.append(("design_board","Visual development board"+board.suffix,"image",board))
+        plan_path=record(scratch,"pipeline-plan.json",plan)
+        outputs.append(("production_plan","Selected production pipeline.json","report",plan_path))
+        available=record(scratch,"tool-capabilities.json",capabilities())
+        outputs.append(("tool_capabilities","Tool availability.json","report",available))
+        return outputs,report
+    if kind=="production_animation":
+        motion=plan["animation"]
+        method=motion["method"]
+        if method in {"native_rig","blender","spine"}:
+            work=scratch/"authoring"
+            work.mkdir()
+            adapter={"native_rig":render_rig,"blender":blender_export,"spine":spine_export}[method]
+            outputs,detail=adapter(source,load_spec(source,motion["source"]),work,log)
+            report["authoring"]=detail
+        else:
+            asset=local_file(source,motion["source"],{".png",".webp",".jpg",".jpeg",".zip"})
+            outputs.append(("motion_source",asset.name,"asset" if asset.suffix==".zip" else "image",asset))
+        work=scratch/"in-game"
+        work.mkdir()
+        try:
+            game_outputs,detail=execute_web("web_poses",game,work,log,pose_checks=motion["checks"])
+        except StageError as exc:
+            raise StageError(str(exc),outputs+exc.outputs,report|exc.report) from exc
+        return outputs+game_outputs,report|detail
+    if kind=="production_playtest":
+        report["route_fingerprint"]=route_fingerprint(source)
+        results=[]
+        for route in plan["routes"]:
+            work=scratch/route["name"]
+            work.mkdir()
+            try:
+                files,detail=browser_route(source,load_spec(source,route["source"]),work,log)
+            except StageError as exc:
+                raise StageError(str(exc),outputs+exc.outputs,report|{"routes":results+[{"name":route["name"],**exc.report}]}) from exc
+            results.append({"name":route["name"],"declared_coverage":route["coverage"],**detail})
+            outputs.extend((role,route["name"]+" — "+name,kind,path) for role,name,kind,path in files)
+        checks=[{**check,"id":f"{route['name']}_{check['id']}"} for route in results for check in route["checks"]]
+        report.update(routes=results,checks=checks,evidence="Independent Chrome input and observed assertions. Review declared coverage against actual steps.")
+        outputs.append(("route_summary","Browser route summary.json","report",record(scratch,"route-summary.json",report)))
+        return outputs,report
+    if kind=="production_release":
+        outputs, detail = execute_web("web_release",game,scratch,log)
+        budgets=plan["budgets"]
+        checks=[
+            {"id":"package_budget","passed":detail["package_bytes_uncompressed"]<=budgets["max_package_bytes"],
+             "actual":detail["package_bytes_uncompressed"],"expected_max":budgets["max_package_bytes"]},
+            {"id":"local_ready_budget","passed":detail["ready"]<=budgets["max_ready_ms"],
+             "actual":detail["ready"],"expected_max":budgets["max_ready_ms"]}]
+        detail["checks"]=checks
+        if any(not c["passed"] for c in checks):
+            raise StageError("The release exceeded the agreed local performance budget.",outputs,detail)
+        return outputs,detail
+    raise StudioError("Unknown production stage.")

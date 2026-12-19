@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import sys
 
-from studio.runner import Studio, StudioError
+from studio.runner import Studio, StudioError, DEFAULT_WORKFLOW
 from studio.tools import capabilities
 
 
@@ -19,7 +19,7 @@ def parser():
     new.add_argument("project")
     new.add_argument("--title", required=True)
     new.add_argument("--gdd", type=Path, required=True)
-    new.add_argument("--workflow", choices=["web-2d", "godot-2d"], default="web-2d")
+    new.add_argument("--workflow", choices=["web-production", "web-2d", "godot-2d"], default=DEFAULT_WORKFLOW)
     for name in ("status", "next", "pause", "resume"):
         commands.add_parser(name).add_argument("project")
     submit = commands.add_parser("submit", help="Import a task artifact.")

@@ -12,9 +12,9 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_HOME = ROOT / ".studio"
-DEFAULT_WORKFLOW = "web-2d"
+DEFAULT_WORKFLOW = "web-production"
 WORKFLOWS = {key: json.loads((ROOT / "workflows" / f"{key}.json").read_text())
-             for key in ("web-2d", "godot-2d")}
+             for key in ("web-production", "web-2d", "godot-2d")}
 
 
 def task_definitions(workflow):
@@ -169,13 +169,20 @@ class Studio:
             game = directory / "source" / "game"
             game.mkdir(parents=True, exist_ok=True)
             (directory / "source" / "GDD.md").write_text(gdd, encoding="utf-8")
+            if workflow == "web-production":
+                production = directory / "source" / "production"
+                production.mkdir(exist_ok=True)
+                shutil.copyfile(ROOT/"workflows"/"pipeline-template.json",production/"pipeline.json")
             db.execute("INSERT INTO projects(id,title,gdd,created,workflow) VALUES (?,?,?,?,?)",
                        (project, title.strip(), gdd, now(), workflow))
             db.executemany("INSERT INTO tasks(project,task,status) VALUES (?,?,?)",
                            [(project, task, "pending") for task in task_definitions(workflow)])
             self._event(db, project, None, None, "project", "Project opened from the supplied design brief.")
-        return {"project": project, "game_directory": str(game),
-                "gdd": str(directory / "source" / "GDD.md"), "next": self.next_task(project)}
+        result = {"project": project, "game_directory": str(game), "source_directory":str(game.parent),
+                  "gdd": str(directory / "source" / "GDD.md"), "next": self.next_task(project)}
+        if workflow == "web-production":
+            result["production_plan"] = str(game.parent/"production"/"pipeline.json")
+        return result
 
     def projects(self):
         with self.connection() as db:
@@ -256,8 +263,12 @@ class Studio:
                               ("ready", "run_task"), ("needs_input", "submit_artifact")):
             task = next((task for task in data["tasks"] if task["status"] == state and not task["blocked_by"]), None)
             if task:
-                return {"action": action, "task": task, "game_directory":
-                        str(self.home / "projects" / project / "source" / "game")}
+                source = self.home / "projects" / project / "source"
+                result = {"action": action, "task": task, "game_directory":str(source/"game"),
+                          "source_directory":str(source)}
+                if data["project"]["workflow"] == "web-production":
+                    result["production_plan"] = str(source/"production"/"pipeline.json")
+                return result
         return {"action": "complete"}
 
     def events_since(self, project, after):
@@ -356,7 +367,27 @@ class Studio:
             submitted = {row["role"]: (self.home / row["path"], row["name"], row["id"]) for row in rows}
             deps = {dep: states[dep]["current"] for dep in definition["dependencies"]}
             game = self.home / "projects" / project / "source" / "game"
-            signature = stage_signature(definition, game, submitted, deps)
+            signature_root = game.parent if definition["kind"].startswith("production_") else game
+            signature = stage_signature(definition, signature_root, submitted, deps)
+            if info["workflow"] == "web-production" and task in {"art","rig","capture","playtest","release"}:
+                from .pipeline import design_fingerprint
+                previous = db.execute("SELECT details FROM runs WHERE id=?", (states["character_design"]["current"],)).fetchone()
+                if not previous or json.loads(previous["details"]).get("design_fingerprint") != design_fingerprint(game.parent):
+                    raise StudioError("The approved design or animation method changed. Rerun and review character_design.")
+            fingerprint = None
+            if info["workflow"] == "web-production" and task in {"capture","playtest","release"}:
+                from .pipeline import game_fingerprint
+                fingerprint = game_fingerprint(game)
+            if info["workflow"] == "web-production" and task in {"playtest", "release"}:
+                for prerequisite in (["capture"] if task == "playtest" else ["capture","playtest"]):
+                    previous = db.execute("SELECT details FROM runs WHERE id=?", (states[prerequisite]["current"],)).fetchone()
+                    if not previous or json.loads(previous["details"]).get("game_fingerprint") != fingerprint:
+                        raise StudioError("The game changed after " + prerequisite + ". Rerun and review that stage before continuing.")
+            if info["workflow"] == "web-production" and task == "release":
+                from .pipeline import route_fingerprint
+                test_run = db.execute("SELECT details FROM runs WHERE id=?", (states["playtest"]["current"],)).fetchone()
+                if json.loads(test_run["details"]).get("route_fingerprint") != route_fingerprint(game.parent):
+                    raise StudioError("The independent test routes changed. Rerun and review playtest.")
             if state["current"] and state["status"] in (*STATES_GOOD, "needs_review"):
                 old = db.execute("SELECT details FROM runs WHERE id=?", (state["current"],)).fetchone()
                 identical = old and json.loads(old["details"]).get("signature") == signature
@@ -368,7 +399,7 @@ class Studio:
             db.execute("UPDATE tasks SET status='running',current=?,message=? WHERE project=? AND task=?",
                        (run, "Task started.", project, task))
             self._event(db, project, task, run, "running", f"{definition['title']} started.")
-        return {"run": run, "submitted": submitted, "dependencies": deps, "signature": signature}
+        return {"run": run, "submitted": submitted, "dependencies": deps, "signature": signature, "game_fingerprint": fingerprint}
 
     def run_task(self, project, task, retry=False, begun=None):
         from .tools import execute_task
@@ -388,6 +419,11 @@ class Studio:
         try:
             outputs, report = execute_task(definition, project_root, scratch, begun["submitted"])
             details.update(report)
+            if definition["workflow_id"] == "web-production" and task in {"capture","playtest","release"}:
+                from .pipeline import game_fingerprint
+                details["game_fingerprint"] = game_fingerprint(project_root/"source"/"game")
+                if details["game_fingerprint"] != begun["game_fingerprint"]:
+                    raise StageError("Game files changed while the tool was running. Rerun this stage.", outputs, details)
             state = "needs_review" if definition.get("review") else "validated"
             if state == "needs_review":
                 message = "Checks passed. Ready for review."

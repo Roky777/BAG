@@ -5,7 +5,7 @@ description: Use the Game Studio Toolkit to turn a GDD into an original playable
 
 # Game development
 
-Use the existing project state through the toolkit's MCP tools or `studioctl.py`. New projects use the JavaScript browser workflow.
+Use the existing project state through the toolkit's MCP tools or `studioctl.py`. New projects use the [production pipeline](../../workflows/PRODUCTION-PIPELINE.md). Fill the generated production/pipeline.json, use check_tools, and choose the authoring method that fits the agreed GDD. The workflow runs the selected adapter, records actual evidence and requires stage review. The AI must bring the real artifacts to the developer and apply feedback before advancing.
 
 1. Read the GDD and ask about decisions that change the core loop, game feel, art direction, and target devices. Make the first playable scope observable.
 2. Follow `next_task` and use the supplied artifact roles. Keep authored files editable. Use ImageGen or other tools exposed by the host for original art where useful. First establish the character design with construction, silhouette, model sheets, expression studies and action key drawings. Use character_review for actual gameplay-scale comparisons. Build separated layers, weighted deformation, expressions and grounded contact for a hero character.
