@@ -1,0 +1,18 @@
+---
+name: game-development
+description: Use the Game Studio Toolkit to turn a GDD into an original playable JavaScript web game, run browser and animation checks, collect versioned feedback, and package the result for web hosting. Use when a developer supplies this toolkit or asks to work on a project it manages.
+---
+
+# Game development
+
+Use the existing project state through the toolkit's MCP tools or `studioctl.py`. New projects use the JavaScript browser workflow.
+
+1. Read the GDD and ask about decisions that change the core loop, game feel, art direction, and target devices. Make the first playable scope observable.
+2. Follow `next_task` and use the supplied artifact roles. Keep authored files editable. Use ImageGen or other tools exposed by the host for original art where useful. Build separated layers, weighted deformation, expressions and grounded contact for a hero character.
+3. Open and play the normal browser entry. Evaluate first input, replay, visible feedback, and flow at the intended camera instead of judging source or isolated images. Follow the [browser workflow and quality playbook](../../workflows/WEB-QUALITY.md) for evidence and the JavaScript inspection contract.
+4. Use [the animation production review](../../workflows/ANIMATION-REVIEW.md) and its 50-game reference study. Bring the developer a playable build, the same action at gameplay scale and in close-up, generated contact sheets, and evidence from success and failure. Record their decision on the exact version. When feedback calls for a change, fix the specific issue and recapture the same route. Keep previous builds available.
+5. Package portable web files after the agreed creative and functional reviews. Label automated paths, local verification, and physical devices still to test. Public publication needs the developer’s direction.
+
+Use the [production tool instructions](../../workflows/PRODUCTION-TOOLS.md) for actual weighted character rig export, browser motion rendering and independent input routes. Check installed editor capabilities before choosing Blender or Spine.
+
+See the [toolkit README](../../README.md) for launch and agent connection instructions.

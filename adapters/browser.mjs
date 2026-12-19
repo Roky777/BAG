@@ -1,0 +1,135 @@
+import { spawn } from "node:child_process";
+import { mkdir, mkdtemp, rm, writeFile, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const [chromePath, url, mode, output, secondsText] = process.argv.slice(2);
+const seconds = Number(secondsText || 0);
+const profile = await mkdtemp(join(tmpdir(), "game-toolkit-browser-"));
+const chrome = spawn(chromePath, ["--headless=new", "--no-first-run", "--no-default-browser-check",
+  "--disable-background-networking", "--disable-sync", "--hide-scrollbars", "--remote-debugging-port=0",
+  "--user-data-dir=" + profile, "about:blank"], {stdio:["ignore","ignore","pipe"]});
+const closed = new Promise(resolve => chrome.once("close", resolve));
+let socket;
+const errors = [];
+
+try {
+  const port = await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Error("Chrome's debugging port did not open")), 12000);
+    chrome.once("error", reject);
+    chrome.once("exit", code => { clearTimeout(timer); reject(Error("Chrome exited with code " + code)); });
+    chrome.stderr.on("data", chunk => {
+      const match = String(chunk).match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/);
+      if (match) { clearTimeout(timer); resolve(Number(match[1])); }
+    });
+  });
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  socket = new WebSocket(targets.find(target => target.type === "page").webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener("open", resolve, {once:true});
+    socket.addEventListener("error", reject, {once:true});
+  });
+  const pending = new Map();
+  let sequence = 0;
+  socket.addEventListener("message", event => {
+    const message = JSON.parse(event.data);
+    if (message.method === "Runtime.exceptionThrown")
+      errors.push(message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text);
+    const action = pending.get(message.id);
+    if (!action) return;
+    pending.delete(message.id);
+    clearTimeout(action.timer);
+    if (message.error) action.reject(Error(message.error.message));
+    else action.resolve(message.result);
+  });
+  function send(method, params = {}) {
+    return new Promise((resolve, reject) => {
+      const id = ++sequence;
+      const timer = setTimeout(() => { pending.delete(id); reject(Error(method + " timed out")); }, 20000);
+      pending.set(id, {resolve,reject,timer});
+      socket.send(JSON.stringify({id,method,params}));
+    });
+  }
+  async function evaluate(expression) {
+    const response = await send("Runtime.evaluate", {expression, awaitPromise:true, returnByValue:true});
+    if (response.exceptionDetails)
+      throw Error(response.exceptionDetails.exception?.description || response.exceptionDetails.text);
+    return response.result.value;
+  }
+  async function shot(path, format = "png") {
+    const result = await send("Page.captureScreenshot", {format, ...(format === "jpeg" ? {quality:89} : {})});
+    await writeFile(path, Buffer.from(result.data,"base64"));
+  }
+  async function waitFor(expression) {
+    for (let attempt = 0; attempt < 110; attempt++) {
+      if (await evaluate(expression)) return;
+      if (errors.length) throw Error(errors[0]);
+      await new Promise(resolve => setTimeout(resolve,100));
+    }
+    throw Error("The game did not signal that it was ready.");
+  }
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Emulation.setDeviceMetricsOverride", {width:960,height:540,deviceScaleFactor:1,mobile:false});
+  await send("Page.navigate",{url});
+  await waitFor(mode === "route" ? "document.readyState === 'complete' && location.pathname.endsWith('index.html')" : "document.readyState === 'complete' && !!window.gameToolkit?.ready");
+  let report;
+  if (mode === "route") {
+    const {steps} = JSON.parse(await readFile(secondsText,"utf8"));
+    const checks=[];
+    for (const [i,step] of steps.entries()) {
+      const selector=JSON.stringify(step.selector);
+      const node=step.selector ? "document.querySelector("+selector+")" : "null";
+      const visible = "(()=>{const e="+node+";return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!==\"hidden\"})()";
+      if (step.action==="wait") {
+        if(!Number.isFinite(step.ms)||step.ms<0||step.ms>10000)throw Error("Invalid wait");
+        await new Promise(r=>setTimeout(r,step.ms));
+      } else if (step.action==="key_down"||step.action==="key_up") {
+        const key=step.key==="Space"?" ":step.key, code=step.code||step.key;
+        if(typeof key!=="string"||typeof code!=="string") throw Error("Invalid key");
+        const vk={Space:32,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Enter:13,Escape:27}[code]|| (key.length===1?key.toUpperCase().charCodeAt(0):0);
+        await send("Input.dispatchKeyEvent",{type:step.action==="key_down"?"keyDown":"keyUp",key,code,windowsVirtualKeyCode:vk,nativeVirtualKeyCode:vk});
+      } else if (step.action==="click") {
+        if(!await evaluate(visible))throw Error("Click target is absent or hidden");
+        const p=await evaluate("(()=>{const r="+node+".getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+        await send("Input.dispatchMouseEvent",{type:"mousePressed",...p,button:"left",clickCount:1});
+        await send("Input.dispatchMouseEvent",{type:"mouseReleased",...p,button:"left",clickCount:1});
+      } else if(step.action==="assert_text"||step.action==="assert_visible") {
+        const actual=step.action==="assert_text"?await evaluate("("+node+")?.textContent?.trim()??null"):await evaluate(visible);
+        const expected=step.action==="assert_text"?step.text:step.visible!==false;
+        checks.push({id:"step_"+(i+1),passed:actual===expected,actual,expected});
+      } else if(step.action==="screenshot") {
+        await shot(join(output,"route-"+String(i+1).padStart(3,"0")+".png"));
+      } else throw Error("Unknown action: "+step.action);
+    }
+    if(!checks.length) throw Error("A route needs at least one assertion.");
+    await shot(join(output,"route-final.png"));
+    report={checks,evidence:"External CDP input and DOM assertions",steps:steps.length};
+  } else if (mode === "preview") {
+    report = await evaluate("({title:document.title, ready:performance.now(), entry:location.pathname, ...gameToolkit.observe()})");
+    await shot(join(output, "opening.png"));
+    await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
+    report.mobileFits = await evaluate("document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight");
+    await shot(join(output, "mobile.png"));
+  } else if (mode === "poses" || mode === "playtest") {
+    report = await evaluate(`gameToolkit.check(${JSON.stringify(mode)})`);
+    await shot(join(output, mode + ".png"));
+  } else {
+    if (!Number.isInteger(seconds) || seconds < 3 || seconds > 25) throw Error("Capture length must be 3–25 seconds.");
+    const frames = join(output, mode + "-frames");
+    await mkdir(frames, {recursive:true});
+    for (let index = 0; index < seconds * 30; index++) {
+      await evaluate(`gameToolkit.frame(${JSON.stringify(mode)},${index / 30})`);
+      await shot(join(frames, String(index).padStart(4,"0") + ".jpg"), "jpeg");
+    }
+    report = {frames:seconds*30, fps:30, duration:seconds, route:mode};
+  }
+  if (errors.length) throw Error(errors.join("\n"));
+  console.log("WEB_REPORT " + JSON.stringify(report));
+} finally {
+  socket?.close();
+  chrome.kill();
+  await closed;
+  await rm(profile,{recursive:true,force:true,maxRetries:4,retryDelay:100});
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skyline Relay</title><link rel="stylesheet" href="./style.css"><script type="module" src="./game.js"></script></head>
+<body>
+<main aria-label="Skyline Relay">
+  <canvas id="game" width="960" height="540" aria-label="Catch the moving rails to bring the tower online"></canvas>
+  <div class="header"><div><strong>Skyline Relay</strong><span>Tower 01</span></div><div class="hud">
+    <output id="count" aria-label="Rail progress">0 / 7</output>
+    <button id="sound" type="button" aria-label="Mute sound" aria-pressed="false">Sound</button>
+    <button id="pause" type="button" aria-label="Pause">Ⅱ</button>
+  </div></div>
+  <div class="hint" id="hint"><strong>Bring the tower back online</strong><span class="keys">Hold Space to jump and grab. Release to spring.</span><span class="touch-label">Hold Grip to jump and grab. Release to spring.</span></div>
+  <div class="end" id="end" hidden><strong id="result"></strong><p id="detail"></p><button type="button" id="retry">Play again</button></div>
+  <div class="controls" aria-label="Touch controls"><button type="button" data-control="left" aria-label="Steer left">‹</button>
+    <button type="button" data-control="right" aria-label="Steer right">›</button><button type="button" data-control="grab">Grip</button></div>
+</main>
+</body></html>

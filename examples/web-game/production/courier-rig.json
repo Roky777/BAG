@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "bones": [
+    {
+      "name": "root",
+      "parent": null,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "name": "torso",
+      "parent": "root",
+      "position": [
+        0,
+        -30
+      ]
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "position": [
+        0,
+        -35
+      ]
+    },
+    {
+      "name": "arm",
+      "parent": "torso",
+      "position": [
+        16,
+        -5
+      ]
+    },
+    {
+      "name": "forearm",
+      "parent": "arm",
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "name": "hand",
+      "parent": "forearm",
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "name": "leftFoot",
+      "parent": "root",
+      "position": [
+        -12,
+        -8
+      ]
+    },
+    {
+      "name": "rightFoot",
+      "parent": "root",
+      "position": [
+        12,
+        -8
+      ]
+    },
+    {
+      "name": "scarf",
+      "parent": "head",
+      "position": [
+        -15,
+        16
+      ]
+    }
+  ],
+  "attachments": [
+    {
+      "name": "scarf",
+      "image": "game/art/courier-scarf-v2.png",
+      "vertices": [
+        {
+          "position": [
+            -58.0,
+            -56
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "scarf": 1
+          }
+        },
+        {
+          "position": [
+            -58.0,
+            -37
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "scarf": 1
+          }
+        },
+        {
+          "position": [
+            -8.0,
+            -56
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "scarf": 1
+          }
+        },
+        {
+          "position": [
+            -8.0,
+            -37
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "scarf": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "bootL",
+      "image": "game/art/courier-boot-v2.png",
+      "vertices": [
+        {
+          "position": [
+            -24.0,
+            -16
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "leftFoot": 1
+          }
+        },
+        {
+          "position": [
+            -24.0,
+            0
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "leftFoot": 1
+          }
+        },
+        {
+          "position": [
+            0.0,
+            -16
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "leftFoot": 1
+          }
+        },
+        {
+          "position": [
+            0.0,
+            0
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "leftFoot": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "bootR",
+      "image": "game/art/courier-boot-v2.png",
+      "vertices": [
+        {
+          "position": [
+            0.0,
+            -16
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "rightFoot": 1
+          }
+        },
+        {
+          "position": [
+            0.0,
+            0
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "rightFoot": 1
+          }
+        },
+        {
+          "position": [
+            24.0,
+            -16
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "rightFoot": 1
+          }
+        },
+        {
+          "position": [
+            24.0,
+            0
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "rightFoot": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "coat",
+      "image": "game/art/courier-coat-v2.png",
+      "vertices": [
+        {
+          "position": [
+            -26.0,
+            -55
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "torso": 1
+          }
+        },
+        {
+          "position": [
+            -26.0,
+            -14
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "torso": 1
+          }
+        },
+        {
+          "position": [
+            26.0,
+            -55
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "torso": 1
+          }
+        },
+        {
+          "position": [
+            26.0,
+            -14
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "torso": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "helmet",
+      "image": "game/art/courier-helmet-v2.png",
+      "vertices": [
+        {
+          "position": [
+            -34.0,
+            -97
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "head": 1
+          }
+        },
+        {
+          "position": [
+            -34.0,
+            -33
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "head": 1
+          }
+        },
+        {
+          "position": [
+            34.0,
+            -97
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "head": 1
+          }
+        },
+        {
+          "position": [
+            34.0,
+            -33
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "head": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "name": "armMesh",
+      "image": "game/art/courier-sleeve-v2.png",
+      "vertices": [
+        {
+          "position": [
+            16.0,
+            -42
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "arm": 1
+          }
+        },
+        {
+          "position": [
+            16.0,
+            -28
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "arm": 1
+          }
+        },
+        {
+          "position": [
+            26.0,
+            -42
+          ],
+          "uv": [
+            0.25,
+            0
+          ],
+          "weights": {
+            "arm": 1
+          }
+        },
+        {
+          "position": [
+            26.0,
+            -28
+          ],
+          "uv": [
+            0.25,
+            1
+          ],
+          "weights": {
+            "arm": 1
+          }
+        },
+        {
+          "position": [
+            36.0,
+            -42
+          ],
+          "uv": [
+            0.5,
+            0
+          ],
+          "weights": {
+            "arm": 0.5,
+            "forearm": 0.5
+          }
+        },
+        {
+          "position": [
+            36.0,
+            -28
+          ],
+          "uv": [
+            0.5,
+            1
+          ],
+          "weights": {
+            "arm": 0.5,
+            "forearm": 0.5
+          }
+        },
+        {
+          "position": [
+            46.0,
+            -42
+          ],
+          "uv": [
+            0.75,
+            0
+          ],
+          "weights": {
+            "forearm": 1
+          }
+        },
+        {
+          "position": [
+            46.0,
+            -28
+          ],
+          "uv": [
+            0.75,
+            1
+          ],
+          "weights": {
+            "forearm": 1
+          }
+        },
+        {
+          "position": [
+            56.0,
+            -42
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "forearm": 1
+          }
+        },
+        {
+          "position": [
+            56.0,
+            -28
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "forearm": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          2,
+          4,
+          3
+        ],
+        [
+          3,
+          4,
+          5
+        ],
+        [
+          4,
+          6,
+          5
+        ],
+        [
+          5,
+          6,
+          7
+        ],
+        [
+          6,
+          8,
+          7
+        ],
+        [
+          7,
+          8,
+          9
+        ]
+      ],
+      "opaque_mesh": true
+    },
+    {
+      "name": "glove",
+      "image": "game/art/courier-glove-v2.png",
+      "vertices": [
+        {
+          "position": [
+            49.0,
+            -44
+          ],
+          "uv": [
+            0.0,
+            0
+          ],
+          "weights": {
+            "hand": 1
+          }
+        },
+        {
+          "position": [
+            49.0,
+            -26
+          ],
+          "uv": [
+            0.0,
+            1
+          ],
+          "weights": {
+            "hand": 1
+          }
+        },
+        {
+          "position": [
+            66.0,
+            -44
+          ],
+          "uv": [
+            1.0,
+            0
+          ],
+          "weights": {
+            "hand": 1
+          }
+        },
+        {
+          "position": [
+            66.0,
+            -26
+          ],
+          "uv": [
+            1.0,
+            1
+          ],
+          "weights": {
+            "hand": 1
+          }
+        }
+      ],
+      "triangles": [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  ],
+  "clips": {
+    "idle": {
+      "duration": 1,
+      "tracks": {
+        "head": {
+          "rotation": [
+            [
+              0,
+              0
+            ],
+            [
+              0.5,
+              0.06
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "arm": {
+          "rotation": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.5,
+              0.55
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        },
+        "forearm": {
+          "rotation": [
+            [
+              0,
+              0.6
+            ],
+            [
+              1,
+              0.6
+            ]
+          ]
+        }
+      }
+    },
+    "reach": {
+      "duration": 1,
+      "tracks": {
+        "arm": {
+          "rotation": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.25,
+              -0.75
+            ],
+            [
+              0.6,
+              -1.7
+            ],
+            [
+              1,
+              -1.5
+            ]
+          ]
+        },
+        "forearm": {
+          "rotation": [
+            [
+              0,
+              0.6
+            ],
+            [
+              0.6,
+              0.15
+            ],
+            [
+              1,
+              0.3
+            ]
+          ]
+        },
+        "head": {
+          "rotation": [
+            [
+              0,
+              0
+            ],
+            [
+              0.6,
+              -0.14
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      },
+      "events": [
+        {
+          "name": "grip",
+          "time": 0.6
+        }
+      ]
+    },
+    "recover": {
+      "duration": 1,
+      "tracks": {
+        "arm": {
+          "rotation": [
+            [
+              0,
+              -1.5
+            ],
+            [
+              0.4,
+              0.65
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        },
+        "forearm": {
+          "rotation": [
+            [
+              0,
+              0.3
+            ],
+            [
+              0.4,
+              0.8
+            ],
+            [
+              1,
+              0.6
+            ]
+          ]
+        },
+        "scarf": {
+          "rotation": [
+            [
+              0,
+              -0.2
+            ],
+            [
+              0.5,
+              0.2
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

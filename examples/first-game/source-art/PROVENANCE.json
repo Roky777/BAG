@@ -1,0 +1,34 @@
+{
+  "assets": [
+    {
+      "name": "Courier concept",
+      "origin": "Built-in ImageGen, original prompt in PROMPTS.md",
+      "usage": "Project concept and dashboard preview",
+      "generated": true
+    },
+    {
+      "name": "Storm tower backdrop",
+      "origin": "Built-in ImageGen, original prompt in PROMPTS.md",
+      "usage": "Gameplay background",
+      "generated": true
+    },
+    {
+      "name": "Courier layers, mesh and animation",
+      "origin": "Original part drawing and Godot source authored for this project",
+      "usage": "Gameplay character",
+      "generated": false
+    },
+    {
+      "name": "Gameplay foley",
+      "origin": "Original synthesis recipe in make_art.py",
+      "usage": "Packaged gameplay audio",
+      "generated": false
+    },
+    {
+      "name": "Courier transparent rig parts",
+      "origin": "Built-in ImageGen, original six-cell sheet and extraction recipe",
+      "usage": "Painted gameplay layers in Skyline Relay",
+      "generated": true
+    }
+  ]
+}

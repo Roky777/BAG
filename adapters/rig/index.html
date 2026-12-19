@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Character motion review</title>
+<style>body{margin:0;background:#111722;color:#f4f3ef;font:18px system-ui}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
+<canvas width="960" height="540"></canvas>
+<script type="module">
+import {loadRig} from './runtime.mjs';
+const rig=await loadRig(),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const clips=Object.entries(rig.spec.clips), points=rig.parts.flatMap(p=>p.vertices.map(v=>v.position));
+const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+const scale=Math.min(560/(right-left||1),370/(bottom-top||1));
+function draw(name,t) {
+ ctx.fillStyle='#151e2c';ctx.fillRect(0,0,960,540);ctx.fillStyle='#253445';
+ for(let x=0;x<960;x+=32)ctx.fillRect(x,0,1,540);
+ for(let y=0;y<540;y+=32)ctx.fillRect(0,y,960,1);
+ ctx.fillStyle='#f2f0e8';ctx.font='bold 24px system-ui';ctx.fillText('Character motion review',32,44);
+ ctx.font='18px system-ui';ctx.fillText(name+'  ·  '+t.toFixed(2)+'s',32,505);
+ ctx.save();ctx.translate(480,270);ctx.scale(scale,scale);ctx.translate(-(left+right)/2,-(top+bottom)/2);rig.draw(ctx,rig.pose(name,t));ctx.restore();
+}
+function frame(mode,t) { for(const [name,clip] of clips){if(t<=clip.duration){draw(name,t);return;}t-=clip.duration;}const [name,clip]=clips.at(-1);draw(name,clip.duration); }
+function check(){
+ let bindError=0,motion=0,finite=true;
+ for(const part of rig.parts){
+  const rest=rig.mesh(part,rig.bind);
+  rest.forEach((p,i)=>bindError=Math.max(bindError,Math.hypot(p[0]-part.vertices[i].position[0],p[1]-part.vertices[i].position[1])));
+  for(const [name,clip] of clips)for(let s=0;s<=20;s++){
+   const mesh=rig.mesh(part,rig.pose(name,clip.duration*s/20));
+   mesh.forEach((p,i)=>{finite&&=p.every(Number.isFinite);motion=Math.max(motion,Math.hypot(p[0]-rest[i][0],p[1]-rest[i][1]));});
+  }
+ }
+ draw(clips[0][0],clips[0][1].duration/2);
+ return {checks:[{id:'bind_identity',passed:bindError<.001},{id:'finite_skinning',passed:finite},{id:'animated_motion',passed:motion>.001}],bindError,motion};
+}
+let automatic=true;const start=performance.now(),duration=clips.reduce((s,[,c])=>s+c.duration,0);
+function tick(t){if(automatic)frame('character',((t-start)/1000)%duration);requestAnimationFrame(tick);}
+window.gameToolkit={ready:true,observe:()=>({clips:clips.map(([n])=>n)}),check:()=>{automatic=false;return check();},frame:(mode,t)=>{automatic=false;frame(mode,t);}};
+requestAnimationFrame(tick);
+</script></html>

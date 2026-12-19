@@ -1,0 +1,1102 @@
+[
+  {
+    "slug": "stickman-hook",
+    "name": "Stickman Hook",
+    "page": "https://poki.com/en/g/stickman-hook",
+    "preview": "https://v.poki-cdn.com/c5bfe826-608c-4fa4-8ab2-82c07fe27c0d/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The red figure alternates between compact airborne silhouette and extended tethered pose; bright rope and circular attachment landmarks communicate the arc.",
+    "application": "Use state-specific silhouettes, visible tether anchor, and momentum trail only on fast motion."
+  },
+  {
+    "slug": "blumgi-slime",
+    "name": "Blumgi Slime",
+    "page": "https://poki.com/en/g/blumgi-slime",
+    "preview": "https://v.poki-cdn.com/9115d91e-989e-46a4-b0bd-e19cbe3714de/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Rounded faces persist through changing colored levels; the character appears compressed on platforms and wider while airborne; celebratory confetti is strongly differentiated.",
+    "application": "Author a charge, takeoff, apex and landing pose, with a distinct success burst."
+  },
+  {
+    "slug": "blumgi-rocket",
+    "name": "Blumgi Rocket",
+    "page": "https://poki.com/en/g/blumgi-rocket",
+    "preview": "https://v.poki-cdn.com/52d3706e-8da4-4004-9554-65029a91087d/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "5.000000"
+      }
+    },
+    "observation": "The tiny car remains readable against large simple curves, with bright flame and a white arc on aerial boosts.",
+    "application": "Tie exhaust direction, length and color to thrust; let the camera reveal the next surface."
+  },
+  {
+    "slug": "level-devil",
+    "name": "Level Devil",
+    "page": "https://poki.com/en/g/level-devil",
+    "preview": "https://v.poki-cdn.com/4362faa3-b5e4-42e7-ab0d-fbe42ceb0120/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "A tiny dark silhouette contrasts with nearly flat geometric floors, pits and the exit; terrain changes are the focal event.",
+    "application": "Use a consistent hazard language so the player reads the consequence without HUD clutter."
+  },
+  {
+    "slug": "plonky",
+    "name": "Plonky",
+    "page": "https://poki.com/en/g/plonky",
+    "preview": "https://v.poki-cdn.com/e6163cb8-b5b6-4bff-895c-083b8b8534bb/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Hands appear around ropes and horizontal bars, the torso shifts against ledges, and legs trail differently as the figure climbs.",
+    "application": "Create explicit grab, pull-over, hang and release poses; pin hands while torso and feet move."
+  },
+  {
+    "slug": "under-the-red-sky",
+    "name": "Under the Red Sky",
+    "page": "https://poki.com/en/g/under-the-red-sky",
+    "preview": "https://v.poki-cdn.com/bec65d04-99a1-4544-860f-9b9f58677129/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "First-person views alternate between close structures, distant floating platforms and open sky; orientation is communicated by perspective.",
+    "application": "Preserve horizon and destination during jumps, avoid camera motion that conceals landing geometry."
+  },
+  {
+    "slug": "circloo-xl",
+    "name": "circloO XL",
+    "page": "https://poki.com/en/g/circloo-xl",
+    "preview": "https://v.poki-cdn.com/bd15cf11-ef06-4691-aee9-18c029fd164a/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.966719"
+      }
+    },
+    "observation": "Balls and dotted arcs show path and speed; color groups distinguish levels while object silhouettes stay minimal.",
+    "application": "Give fast objects sparse trajectory traces and keep the collision surface legible through them."
+  },
+  {
+    "slug": "grapple-grip",
+    "name": "Grapple Grip",
+    "page": "https://poki.com/en/g/grapple-grip",
+    "preview": "https://v.poki-cdn.com/306690c0-e878-4f34-ae68-3583f7472d2c/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The cyan square, dashed background, dark blocks and extended line make each attachment easy to distinguish.",
+    "application": "Make grapple origin, endpoint and resulting constraint explicit even with no humanoid animation."
+  },
+  {
+    "slug": "dreadhead-parkour",
+    "name": "Dreadhead Parkour",
+    "page": "https://poki.com/en/g/dreadhead-parkour",
+    "preview": "https://v.poki-cdn.com/d49d9ede-5ead-42ef-8805-92b10f01f3ae/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The runner shifts between upright running, sliding low and leaning into a curved ramp; hair follows the direction of motion.",
+    "application": "Use an action-specific torso angle, planted stance and secondary hair motion rather than moving a single rigid sprite."
+  },
+  {
+    "slug": "roper",
+    "name": "Roper",
+    "page": "https://poki.com/en/g/roper",
+    "preview": "https://v.poki-cdn.com/2b2b07b5-494c-4257-9b52-3a892f9cdd48/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Pixel character appears grounded, suspended by a visible line and airborne; coins and impact accents remain distinct.",
+    "application": "Use clear discrete animation frames for each movement mode; maintain anchor continuity."
+  },
+  {
+    "slug": "swingo",
+    "name": "Swingo",
+    "page": "https://poki.com/en/g/swingo",
+    "preview": "https://v.poki-cdn.com/b35db3c7-6679-43e7-b93e-19a7561363f3/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The small character hangs at different angles and colorful obstacles scatter into individual chunks on contact.",
+    "application": "Author a readable stretch and recoil, with particles emitted at the actual collision point."
+  },
+  {
+    "slug": "flip-bros",
+    "name": "Flip Bros",
+    "page": "https://poki.com/en/g/flip-bros",
+    "preview": "https://v.poki-cdn.com/97e34b03-98cf-4dca-8bf9-3d64e02a31ce/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The launching figure changes alignment midair and the target character tips or falls at impact; debris marks destruction.",
+    "application": "Use rotation and intermediate poses for both attacker and recipient; separate their contact and recovery beats."
+  },
+  {
+    "slug": "jump-only",
+    "name": "Jump Only",
+    "page": "https://poki.com/en/g/jump-only",
+    "preview": "https://v.poki-cdn.com/dd45c908-a7ef-40ec-81d2-731c9e07492d/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.133359"
+      }
+    },
+    "observation": "Green travel lines and confetti mark the small character’s movement against grid-based hazards.",
+    "application": "Make the launch vector and collision response readable at speed using brief trails and colored hazard silhouettes."
+  },
+  {
+    "slug": "big-tower-tiny-square",
+    "name": "Big Tower Tiny Square",
+    "page": "https://poki.com/en/g/big-tower-tiny-square",
+    "preview": "https://v.poki-cdn.com/f0103d14-0782-44d4-8942-41867fffd4b3/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "A dark tiny avatar remains visually distinct among white maze walls and colored dangerous surfaces.",
+    "application": "Design scale-consistent collision feedback and clear level contrast before adding ornament."
+  },
+  {
+    "slug": "red-ball-4",
+    "name": "Red Ball 4",
+    "page": "https://poki.com/en/g/red-ball-4",
+    "preview": "https://v.poki-cdn.com/1eb8cb70-df6c-4174-b695-7a7f28b45d6e/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "5.400000"
+      }
+    },
+    "observation": "Rounded red face has a readable expression alongside moving crates, circular mechanisms and beams.",
+    "application": "Keep the face oriented and mechanically connected within rolling or rotating states; show objects moving as a consequence of contact."
+  },
+  {
+    "slug": "drive-mad",
+    "name": "Drive Mad",
+    "page": "https://poki.com/en/g/drive-mad",
+    "preview": "https://v.poki-cdn.com/f8e2224f-9464-4552-88f2-6d7b3805557f/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Car chassis visibly pitches differently from the wheels and suspension over ramps; the bright landscape clearly separates the next terrain.",
+    "application": "Animate body, wheels and suspension independently, with deformation reacting to the physical contact."
+  },
+  {
+    "slug": "stunt-bike-extreme",
+    "name": "Stunt Bike Extreme",
+    "page": "https://poki.com/en/g/stunt-bike-extreme",
+    "preview": "https://v.poki-cdn.com/0174ab7b-aff3-454f-8b5b-798afd79e796/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Rider posture and wheel angle change through ramps and airborne rotations; explosions and warm light highlight events.",
+    "application": "Coordinate rider lean, hands, feet and wheels; keep peak effect timing distinct from the normal ride."
+  },
+  {
+    "slug": "crazy-cars",
+    "name": "Crazy Cars",
+    "page": "https://poki.com/en/g/crazy-cars",
+    "preview": "https://v.poki-cdn.com/d21f42ba-2871-430d-b7d1-0bf1cd727d64/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.166719"
+      }
+    },
+    "observation": "Chase camera frames road geometry while vehicle roll and airborne tilt communicate stunts.",
+    "application": "Maintain steering readability and vehicle-relative camera follow through rapid rotations."
+  },
+  {
+    "slug": "hill-climb-racing-lite",
+    "name": "Hill Climb Racing Lite",
+    "page": "https://poki.com/en/g/hill-climb-racing-lite",
+    "preview": "https://v.poki-cdn.com/4b3a0cbf-626d-4627-883c-996e7ccffc03/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Vehicle, driver, wheels and ground change orientation separately; coins remain aligned with driving path.",
+    "application": "Separate wheels from chassis and rider follow-through; indicate traction using movement tied to terrain."
+  },
+  {
+    "slug": "rocket-soccer-derby",
+    "name": "Rocket Soccer Derby",
+    "page": "https://poki.com/en/g/rocket-soccer-derby",
+    "preview": "https://v.poki-cdn.com/3341fa26-ce88-49a8-8971-e88a5fe110b1/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Car changes orientation on a broad pitch with a distinct ball, goal, and bright scoring effect.",
+    "application": "Keep ball and car contact readable across camera transitions; reserve strong effects for scoring."
+  },
+  {
+    "slug": "smash-karts",
+    "name": "Smash Karts",
+    "page": "https://poki.com/en/g/smash-karts",
+    "preview": "https://v.poki-cdn.com/955f0bb1-0222-485d-8fa9-88343588b0c3/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Third-person kart is consistently centered, with bright pickups and effects; different vehicles and obstacles remain separated by color.",
+    "application": "Give pickups and hit states distinct silhouettes and place effects near their sources."
+  },
+  {
+    "slug": "blaze-drifter",
+    "name": "Blaze Drifter",
+    "page": "https://poki.com/en/g/blaze-drifter",
+    "preview": "https://v.poki-cdn.com/43d8da0b-0026-4815-9357-84c70c155975/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Rear camera follows sliding car; tire smoke contrasts with a dark road and illuminated directions.",
+    "application": "Use lateral slip, tire particles and modest camera lead to communicate loss and recovery of traction."
+  },
+  {
+    "slug": "subway-surfers",
+    "name": "Subway Surfers",
+    "page": "https://poki.com/en/g/subway-surfers",
+    "preview": "https://v.poki-cdn.com/3bd3b677-1b1b-4283-8b65-e2dff32ffd90/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Runner, lanes, coins and bright effects remain separated even as environments and obstacles rush toward the camera.",
+    "application": "Author running, jump and avoidance transitions with strong silhouettes at speed; reserve reward effects for the lane where earned."
+  },
+  {
+    "slug": "temple-run-2",
+    "name": "Temple Run 2",
+    "page": "https://poki.com/en/g/temple-run-2",
+    "preview": "https://v.poki-cdn.com/0e7e3ddd-4bfa-4713-82f6-1d27bda826c8/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Camera follows a winding path, rope interaction and narrow bridges through deep scenery.",
+    "application": "Match the body pose to traversal state and reveal upcoming path before forcing a choice."
+  },
+  {
+    "slug": "poor-bunny",
+    "name": "Poor Bunny",
+    "page": "https://poki.com/en/g/poor-bunny",
+    "preview": "https://v.poki-cdn.com/7a28b5fc-ef48-49e4-a9b7-3451b0a3c351/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Small pixel bunnies contrast with platforms, spikes and hazards; repeated effects and pickups signify changing arena state.",
+    "application": "Keep player outline and hazard contrast under multiple moving objects; use short feedback at pickups."
+  },
+  {
+    "slug": "fruit-ninja",
+    "name": "Fruit Ninja",
+    "page": "https://poki.com/en/g/fruit-ninja",
+    "preview": "https://v.poki-cdn.com/dcf18e39-b784-422d-8e48-5e65f87e164d/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "A bright curved swipe follows a cut, fruit splits and juice splashes; bomb effect occupies a different visual scale.",
+    "application": "Use contact-aligned cut geometry, debris direction and distinct hazard feedback."
+  },
+  {
+    "slug": "ragdoll-hit",
+    "name": "Ragdoll Hit",
+    "page": "https://poki.com/en/g/ragdoll-hit",
+    "preview": "https://v.poki-cdn.com/522f849f-b693-492a-aa5f-3325b8fe4c6b/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Characters articulate through weapons, falling bodies, sparks and strong impact accents.",
+    "application": "Keep weapon contact legible, use joint-driven recoil and differentiate ordinary from critical hits."
+  },
+  {
+    "slug": "watermelon-drop",
+    "name": "Watermelon Drop",
+    "page": "https://poki.com/en/g/watermelon-drop",
+    "preview": "https://v.poki-cdn.com/c5ec3309-255a-480c-bfe0-f7762d9ec496/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Rounded fruits with expressive faces pack together, change scale and crowd the container.",
+    "application": "Keep expressions and object size readable under settling collisions and show merge transitions as discrete results."
+  },
+  {
+    "slug": "bacon-may-die",
+    "name": "Bacon May Die",
+    "page": "https://poki.com/en/g/bacon-may-die",
+    "preview": "https://v.poki-cdn.com/48d5b269-a1ec-470e-911f-761e4f85caa2/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Combat characters use large weapons, changing orientations, clustered particles and visible score callouts.",
+    "application": "Design attack arcs, impact frames and enemy reaction before layering effects, then test crowded combat."
+  },
+  {
+    "slug": "stickman-parkour-3",
+    "name": "Stickman Parkour 3",
+    "page": "https://poki.com/en/g/stickman-parkour-3",
+    "preview": "https://v.poki-cdn.com/319e14a5-4117-479e-89da-7f4eaf99c679/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "A small outlined figure contrasts with caves, grass and traps; smoke or light accents mark movement through different rooms.",
+    "application": "Use color separation and a consistent movement silhouette in scenes with heavy environmental detail."
+  },
+  {
+    "slug": "apple-knight",
+    "name": "Apple Knight",
+    "page": "https://poki.com/en/g/apple-knight",
+    "preview": "https://v.poki-cdn.com/39b7bcde-dd06-4e76-a43e-3bdca64e29c8/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Pixel character shows different launch, climb and weapon poses, accompanied by dust and collectible effects.",
+    "application": "Use authored frame animation for readable anticipation, strike, land, and wall-contact states."
+  },
+  {
+    "slug": "dadish-3",
+    "name": "Dadish 3",
+    "page": "https://poki.com/en/g/dadish-3",
+    "preview": "https://v.poki-cdn.com/a5ef862d-a653-4a64-b589-ad1fe8f527c4/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Rounded protagonist reacts across radically different moving props including a chain and a swimming creature.",
+    "application": "Maintain character identity across prop constraints; author mounted and suspended poses rather than reusing an idle pose."
+  },
+  {
+    "slug": "dual-cat",
+    "name": "Dual Cat",
+    "page": "https://poki.com/en/g/dual-cat",
+    "preview": "https://v.poki-cdn.com/bea9f2cd-6ebf-49d5-adcd-b731de449f9d/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.033359"
+      }
+    },
+    "observation": "Color and desaturated changes distinguish two states; in-world diagrams indicate an action in the scene.",
+    "application": "Use state-dependent palette and the scene itself to communicate a mechanic change."
+  },
+  {
+    "slug": "monkey-mart",
+    "name": "Monkey Mart",
+    "page": "https://poki.com/en/g/monkey-mart",
+    "preview": "https://v.poki-cdn.com/56e350ba-5361-4734-9b20-140b9242b08b/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.266719"
+      }
+    },
+    "observation": "The monkey's carrying poses and growing object stacks visually show inventory moving between stations.",
+    "application": "Keep carried objects attached to the body, create transfer and placement poses, and let quantity communicate progress."
+  },
+  {
+    "slug": "my-perfect-hotel",
+    "name": "My Perfect Hotel",
+    "page": "https://poki.com/en/g/my-perfect-hotel",
+    "preview": "https://v.poki-cdn.com/9233b66a-7c0d-4bb0-a714-26474faa7899/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Small characters move between clear room-shaped stations, with icons indicating service points.",
+    "application": "Use readable interaction zones, navigation transitions and distinct completion feedback rather than covering the room with menus."
+  },
+  {
+    "slug": "idle-mining-empire",
+    "name": "Idle Mining Empire",
+    "page": "https://poki.com/en/g/idle-mining-empire",
+    "preview": "https://v.poki-cdn.com/0ab465df-320d-4900-825b-e763aa3936bd/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The visible levels and elevator link mining, movement and delivery in one continuously readable machine.",
+    "application": "Animate production cycles with recognizable start, work, transfer and completion states; expose throughput visually."
+  },
+  {
+    "slug": "burger-bounty",
+    "name": "Burger Bounty",
+    "page": "https://poki.com/en/g/burger-bounty",
+    "preview": "https://v.poki-cdn.com/c272a2ab-cbf4-4318-a0c4-e58fee7ddcfa/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.733359"
+      }
+    },
+    "observation": "Characters and orders are distributed across a restaurant, with stacked food and thought icons showing tasks.",
+    "application": "Distinguish carried item, destination and delivery; avoid ambient motion competing with current orders."
+  },
+  {
+    "slug": "boba-please",
+    "name": "Boba, Please!",
+    "page": "https://poki.com/en/g/boba-please",
+    "preview": "https://v.poki-cdn.com/d5be44fc-f2c9-422d-8fc0-1d1cba8ffc46/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Ingredient drops, liquid color and layer changes visually build the final beverage; topping and straw show completion.",
+    "application": "Animate each material transformation and ensure volumes, color and tool alignment remain consistent."
+  },
+  {
+    "slug": "toy-repair-shop",
+    "name": "Toy Repair Shop",
+    "page": "https://poki.com/en/g/toy-repair-shop",
+    "preview": "https://v.poki-cdn.com/5a0a8d0b-6b0b-473d-98a7-27894cda4ea6/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "5.900000"
+      }
+    },
+    "observation": "Different tools progressively alter the teddy's surface from foam to cleaned and decorated.",
+    "application": "Keep tool contact on the exact treated area; show incremental changes and a clear before/after result."
+  },
+  {
+    "slug": "blocky-blast-puzzle",
+    "name": "Blocky Blast Puzzle",
+    "page": "https://poki.com/en/g/blocky-blast-puzzle",
+    "preview": "https://v.poki-cdn.com/2d80a3e1-88f3-43f9-8929-59e697789a01/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "4.600000"
+      }
+    },
+    "observation": "Bright blocks and glowing gems contrast strongly with dark empty space; pieces transform the grid in discrete steps.",
+    "application": "Show a readable placement preview and make clearing or reward animation local to affected cells."
+  },
+  {
+    "slug": "water-color-sort",
+    "name": "Water Color Sort",
+    "page": "https://poki.com/en/g/water-color-sort",
+    "preview": "https://v.poki-cdn.com/d828a5e4-edc2-4925-8ac4-ef14a76c7e7b/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Tilting tube, narrow stream and rising fluid levels clearly represent the transfer between two tubes.",
+    "application": "Separate source, moving material and target, and maintain volume continuity or intentional simplification."
+  },
+  {
+    "slug": "boxrob",
+    "name": "BoxRob",
+    "page": "https://poki.com/en/g/boxrob",
+    "preview": "https://v.poki-cdn.com/864ed114-8f81-46ae-b896-b25480ddd862/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "The forklift changes lifting mechanism and orientation relative to platforms and boxes.",
+    "application": "Keep machine joints, carried boxes and obstacle geometry consistent on every contact and release."
+  },
+  {
+    "slug": "chessformer",
+    "name": "Chessformer",
+    "page": "https://poki.com/en/g/chessformer",
+    "preview": "https://v.poki-cdn.com/04366371-73cb-4862-afef-3379c05690de/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Piece shape, grid, green blocks and paths remain distinct across repositioning puzzles.",
+    "application": "Use state changes and destination highlights to clarify rules; animate moved pieces without obscuring the grid."
+  },
+  {
+    "slug": "two-button-bounce",
+    "name": "Two Button Bounce",
+    "page": "https://poki.com/en/g/two-button-bounce",
+    "preview": "https://v.poki-cdn.com/9624eabc-f569-4df1-abb8-6dfc09cc01df/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Two small differently colored expressive squares separate through platforms, hazards and a portal.",
+    "application": "Assign each character a distinctive shape/color cue; use limited expressive motion and clear shared goals."
+  },
+  {
+    "slug": "plactions",
+    "name": "Plactions",
+    "page": "https://poki.com/en/g/plactions",
+    "preview": "https://v.poki-cdn.com/7ecb41e0-1978-4c3f-8455-5082226a3f71/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Minimal geometric rooms use white avatars, green controls and spikes with sparse line work.",
+    "application": "Make action availability and mechanical changes readable through object geometry and short transitions."
+  },
+  {
+    "slug": "hexellent",
+    "name": "Hexellent",
+    "page": "https://poki.com/en/g/hexellent",
+    "preview": "https://v.poki-cdn.com/16c1f488-c9ed-48f4-9f72-c8692d378360/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Colored hex stacks transform between arrangements; score tokens and spark-like accents mark changes.",
+    "application": "Animate stack height and movement locally; delay celebratory accents until the resolved arrangement is visible."
+  },
+  {
+    "slug": "ping-pong-go",
+    "name": "Ping Pong Go!",
+    "page": "https://poki.com/en/g/ping-pong-go",
+    "preview": "https://v.poki-cdn.com/4904a3cb-0f67-4924-bb1e-97e4d3f4640a/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Paddles, ball, table lines and a bright impact cue remain distinct across different environments.",
+    "application": "Coordinate racket movement, ball collision and sound on the same event; preserve depth of the playable table."
+  },
+  {
+    "slug": "penalty-shooters-2",
+    "name": "Penalty Shooters 2",
+    "page": "https://poki.com/en/g/penalty-shooters-2",
+    "preview": "https://v.poki-cdn.com/7a8e22ea-c779-487a-a9cd-28b2650aeeeb/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Kicker moves through a windup and strike while keeper reaches across the goal; the ball stays visible.",
+    "application": "Use anticipation, exact foot-to-ball contact, and a separate goalkeeper response with a readable result."
+  },
+  {
+    "slug": "pool-club",
+    "name": "Pool Club",
+    "page": "https://poki.com/en/g/pool-club",
+    "preview": "https://v.poki-cdn.com/68547358-85f7-47d2-91bb-d32264b30356/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "30/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Aim guide, balls and pockets remain legible on an uncluttered table; time and progress sit outside play.",
+    "application": "Visualize the predicted path unobtrusively, then let collision and deceleration convey results."
+  },
+  {
+    "slug": "retro-bowl",
+    "name": "Retro Bowl",
+    "page": "https://poki.com/en/g/retro-bowl",
+    "preview": "https://v.poki-cdn.com/be86cc01-e4d5-4bcf-a44b-59b8086bb0f2/thumbnail.3x3.h264.mp4",
+    "video_info": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 314,
+          "height": 314,
+          "r_frame_rate": "50/1"
+        }
+      ],
+      "format": {
+        "duration": "6.000000"
+      }
+    },
+    "observation": "Pixel players change direction on a field with yard-line markings and short outcome callouts.",
+    "application": "Use directional frames and position continuity for players; keep action labels brief and tied to events."
+  }
+]

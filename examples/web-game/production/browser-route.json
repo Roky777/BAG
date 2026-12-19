@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {
+      "action": "wait",
+      "ms": 500
+    },
+    {
+      "action": "assert_text",
+      "selector": "#count",
+      "text": "0 / 7"
+    },
+    {
+      "action": "key_down",
+      "key": "Space",
+      "code": "Space"
+    },
+    {
+      "action": "wait",
+      "ms": 800
+    },
+    {
+      "action": "assert_text",
+      "selector": "#count",
+      "text": "1 / 7"
+    },
+    {
+      "action": "screenshot"
+    },
+    {
+      "action": "key_up",
+      "key": "Space",
+      "code": "Space"
+    },
+    {
+      "action": "wait",
+      "ms": 2000
+    },
+    {
+      "action": "assert_visible",
+      "selector": "#end"
+    },
+    {
+      "action": "assert_text",
+      "selector": "#result",
+      "text": "Missed the rail"
+    },
+    {
+      "action": "click",
+      "selector": "#retry"
+    },
+    {
+      "action": "assert_text",
+      "selector": "#count",
+      "text": "0 / 7"
+    },
+    {
+      "action": "assert_visible",
+      "selector": "#end",
+      "visible": false
+    }
+  ]
+}

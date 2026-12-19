@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Studio · Production control</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="#overview" class="brand" aria-label="Game Studio overview">
+      <span class="brand-icon" aria-hidden="true">◇</span>
+      <span>Game Studio<small>Production control</small></span>
+    </a>
+    <div class="project-switch">
+      <label for="projects">PROJECT</label>
+      <select id="projects" aria-label="Current project"></select>
+    </div>
+    <nav id="navigation" aria-label="Project views">
+      <a href="#overview"><span aria-hidden="true">◴</span>Overview</a>
+      <a href="#pipeline"><span aria-hidden="true">⤷</span>Pipeline</a>
+      <a href="#library"><span aria-hidden="true">◩</span>Assets &amp; Builds</a>
+      <a href="#review"><span aria-hidden="true">✧</span>Reviews<span id="review-count" class="nav-count" hidden></span></a>
+      <a href="#tests"><span aria-hidden="true">✓</span>Tests</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="connection"><i id="connection-dot"></i><span id="connection-text">Connecting to runner</span></div>
+      <button class="dark-button" type="button" id="new-project">＋ New project</button>
+    </div>
+  </aside>
+  <main id="workspace">
+    <header>
+      <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Overview</strong></div>
+      <div id="toolbar"></div>
+    </header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="content" aria-busy="true"><div class="empty">Opening the local workspace…</div></div>
+  </main>
+  <dialog id="dialog"></dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "capture_seconds": 12,
+  "exports": {
+    "macOS": "macOS",
+    "Windows": "Windows Desktop",
+    "Linux": "Linux",
+    "Web": "Web"
+  },
+  "character_capture_seconds": 7
+}
