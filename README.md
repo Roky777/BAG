@@ -8,6 +8,8 @@ From a checkout, `python3 scripts/start.py` prepares Pillow and the pinned Rigby
 
 ### Play & edit
 
+The [professional animation workflow](workflows/PROFESSIONAL-ANIMATION.md) is the default for new character productions. It includes registered source artwork, planned actions, independent pose targets and motion checks. Failed tests identify the affected layer, animation, anchor or frame for correction.
+
 The workbench groups the original brief, art, gameplay scene and controls, rig placement, animation, audio, cinematic scenes, testing, release, and tool setup around one working preview. Each section shows its project tasks, current review evidence, relevant editable files, and available actions. The plan's authoring, scene, and browser route files can be downloaded, edited, or replaced here. Run the selected adapter directly from a supported specification, then use the stage review to approve or request changes.
 
 Switch the working preview between **Desktop** and **Phone**, or use **Expand** to fill the workspace while keeping the game open. In sections with several files, use **Find a file** to filter by name or path. Press **Enter** to open the selected result or **Escape** to clear the filter. After saving, **Review checks** takes you to the affected verification stages.

@@ -4,7 +4,7 @@
 <script type="module">
 import {loadCharacter} from "./runtime.mjs";
 import {Pose} from "./vendor/core/index.js";
-import {reviewContacts,reviewMeshDeformation} from "./mesh-review.mjs";
+import {reviewContacts,reviewMeshDeformation,reviewMotion,reviewPoseTargets} from "./mesh-review.mjs";
 const character=await loadCharacter(document.querySelector("canvas")),clips=character.skeleton.animations;
 const review=new URLSearchParams(location.search).has("review") ? await fetch("./review.json").then(response=>{
  if(!response.ok)throw Error("Rigby2D review settings could not be loaded.");
@@ -19,7 +19,7 @@ character.play(current,true,0);
 for(const clip of clips){const button=document.createElement("button");button.textContent=clip.name;button.onclick=()=>{automatic=true;current=clip.name;character.play(current,true,.2);};document.querySelector("#controls").appendChild(button);}
 function sample(name,time){character.sample(name,time);label.textContent=name+"  "+time.toFixed(2)+"s";return character.draw(camera);}
 function frame(mode,time){for(const clip of clips){if(time<=clip.duration){sample(clip.name,time);return;}time-=clip.duration;}sample(clips.at(-1).name,clips.at(-1).duration);}
-function check(){
+async function check(){
  let finite=true, motion=0, draws=0;
  for(const clip of clips){
   character.sample(clip.name,0);
@@ -36,7 +36,10 @@ function check(){
  const blend=character.pose.quads(character.skeleton).flatMap(q=>q.positions).every(p=>p.every(Number.isFinite));
  const mesh=reviewMeshDeformation(character,new Pose(character.skeleton),review.transitions);
  const contacts=reviewContacts(character,review.contacts??[]);
- const failure=mesh.failures[0]??contacts.find(result=>!result.passed);
+ const motionCases=reviewMotion(character,review.motion);
+ const poseTargets=await reviewPoseTargets(character,review.pose_targets);
+ const failedTarget=poseTargets.find(result=>!result.passed);
+ const failure=mesh.failures[0]??contacts.find(result=>!result.passed)??motionCases.find(result=>!result.passed)??failedTarget;
  if(failure?.to){
   character.play(failure.clip,false,0);character.update(failure.at);
   character.play(failure.to,false,failure.mix);character.update(failure.seconds);
@@ -50,7 +53,22 @@ function check(){
  const checks=[{id:"webgl_draw",passed:draws>0},{id:"finite_mesh_motion",passed:finite&&motion>.001},{id:"mesh_deformation",passed:mesh.passed}];
  if(clips.length>1)checks.push({id:"crossfade",passed:blend});
  if(contacts.length)checks.push({id:"authored_contacts",passed:contacts.every(result=>result.passed)});
- return {checks,mesh_deformation:mesh,contacts,motion,draws,clips:clips.map(c=>c.name)};
+ checks.push(...motionCases.map(result=>({id:"motion_"+result.id,passed:result.passed,actual:result.actual,
+     detail:`${result.clip} / ${result.anchor} / ${result.metric} at ${result.seconds.toFixed(3)}s (limit ${result.limit})`})));
+ checks.push(...poseTargets.map(result=>({id:"pose_"+result.id,passed:result.passed,
+    detail:`${result.clip} at ${result.seconds.toFixed(3)}s: silhouette ${(result.overlap*100).toFixed(1)}%, paint error ${(result.paintError*100).toFixed(1)}%`})));
+ if(failedTarget && failure===failedTarget){
+   const panel=document.createElement("div");
+   Object.assign(panel.style,{position:"absolute",top:"80px",right:"25px",display:"grid",gap:"10px",background:"#283347",padding:"12px"});
+   for(const [caption,source] of [["Authored target",failedTarget.referenceImage],["Exported pose",failedTarget.actualImage]]){
+     const title=document.createElement("strong");title.textContent=caption;
+     const image=document.createElement("img");image.src=source;image.width=160;image.height=160;
+     await image.decode();panel.append(title,image);
+   }
+   document.body.append(panel);
+ }
+ const poseMetrics=poseTargets.map(({actualImage,referenceImage,...result})=>result);
+ return {checks,mesh_deformation:mesh,contacts,motionCases,poseTargets:poseMetrics,motion,draws,clips:clips.map(c=>c.name)};
 }
 let last=performance.now();
 function tick(now){if(automatic){character.update(Math.min(.05,(now-last)/1000));character.draw(camera);label.textContent=current;}last=now;requestAnimationFrame(tick);}

@@ -6,6 +6,8 @@ Create the project with `studioctl.py new` or the equivalent MCP command. Turn t
 
 ## Build and verify
 
+For characters, follow [professional character production](workflows/PROFESSIONAL-ANIMATION.md) from the first drawings through the live game. Prepare an independent whole-character master, registered layers, action drawings, deformation rehearsal, motion cases and actual visual checks. Inspect and correct each pass before presenting a creative result to the developer.
+
 - Use `doctor` or `check_tools` to see which tools can actually run. Assign an output to each selected tool using the [tool handoff plan](workflows/FREE-ANIMATION-TOOLS.md). Choose a usable alternative when a tool cannot run. Record the tools that actually made each deliverable.
 - Use one small playable route to verify input, success, failure, and retry. For character work, also demonstrate the same action at game size and in close-up. Check joints, contacts, transitions, and animation in the actual level before sending a revision for review.
 - Read `next` or `next_task` to advance the production stages. Resolve failed checks and show the evidence for the revision. Present concrete creative decisions to the user, such as whether the story, controls, art, or feel matches their brief.

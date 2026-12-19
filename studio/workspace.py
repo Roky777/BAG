@@ -82,6 +82,18 @@ def production_files(root):
                     include(source_name, section, operation.get(method))
             for key in dependencies:
                 include(spec.get(key), section)
+            if role == "design" and isinstance(spec.get("registration"), dict):
+                registration = spec["registration"]
+                include(registration.get("master"), section)
+                layers = registration.get("layers", [])
+                for layer in layers if isinstance(layers, list) else ():
+                    if isinstance(layer, dict):
+                        include(layer.get("image"), section)
+            if role == "animation" and isinstance(spec.get("review"), dict):
+                targets = spec["review"].get("pose_targets", [])
+                for target in targets if isinstance(targets, list) else ():
+                    if isinstance(target, dict):
+                        include(target.get("image"), section)
     for kind, section in (("cinematics", "cinematics"), ("routes", "quality")):
         entries = plan.get(kind)
         for entry in entries if isinstance(entries, list) else ():

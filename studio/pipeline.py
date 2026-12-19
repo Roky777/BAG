@@ -19,6 +19,8 @@ def selected_plan(source):
     from .production import load_spec, require, ident
     spec = load_spec(source,"production/pipeline.json")
     require(spec.get("version")==1,"Production pipeline version must be 1.")
+    require(spec.get("animation_quality", "legacy") in {"professional", "legacy"},
+            "Choose the animation quality workflow.")
     for key in ("art_direction","reference_qualities","target_devices"):
         require(isinstance(spec.get(key),str) and bool(spec[key].strip()),"Describe "+key+" in the production plan.")
     budget=spec.get("budgets")
@@ -78,6 +80,12 @@ def design_fingerprint(source):
         design_source = load_spec(source,design["source"])
         subset["design_files"] = [read_digest(local_file(source,path)) for path in
                                   [design["source"],design_source.get("model_sheet"),design_source.get("pose_sheet")]]
+        if design_source.get("registration") is not None:
+            from .art_registration import registration_inputs
+            master, layers = registration_inputs(source, design_source["registration"])
+            subset["registration_files"] = [read_digest(master), *[read_digest(path) for _, path in layers]]
+    if "animation_quality" in plan:
+        subset["animation_quality"] = plan["animation_quality"]
     else:
         subset["design_files"] = [read_digest(local_file(source,design["source"]))]
     return hashlib.sha256(json.dumps(subset,sort_keys=True).encode()).hexdigest()
@@ -150,7 +158,14 @@ def execute_pipeline(kind, root, scratch, log):
         report["design_fingerprint"]=design_fingerprint(source)
         design=plan["design"]
         if design["kind"]=="character":
-            outputs,detail=character_review(source,load_spec(source,design["source"]),scratch,log)
+            character_spec=load_spec(source,design["source"])
+            if plan.get("animation_quality") == "professional":
+                from .production import require
+                from .character import professional_actions
+                require(isinstance(character_spec.get("registration"), dict),
+                        "Professional character production requires a registered layered master. See workflows/PROFESSIONAL-ANIMATION.md.")
+                professional_actions(character_spec)
+            outputs,detail=character_review(source,character_spec,scratch,log)
             report.update(detail)
         else:
             board=local_file(source,design["source"],{".png",".webp",".jpg",".jpeg"})
@@ -170,6 +185,19 @@ def execute_pipeline(kind, root, scratch, log):
             work=scratch/"authoring"
             work.mkdir()
             specification=load_spec(source,motion["source"])
+            if method == "rigby" and plan.get("animation_quality") == "professional" and plan["design"]["kind"] == "character":
+                from .production import require
+                from .character import professional_actions
+                actions = professional_actions(load_spec(source,plan["design"]["source"]))
+                review=specification.get("review", {})
+                require(isinstance(review, dict) and isinstance(review.get("motion"), list) and review["motion"],
+                        "Author project-specific motion tests for the hero rig before production. See workflows/PROFESSIONAL-ANIMATION.md.")
+                require(isinstance(review.get("pose_targets"), list) and review["pose_targets"],
+                        "Supply independently authored visual pose targets for the hero rig.")
+                for category in ("motion", "pose_targets"):
+                    covered = {item.get("clip") for item in review[category]
+                               if isinstance(item, dict) and isinstance(item.get("clip"), str)}
+                    require(actions <= covered, "Missing " + category + " review for planned clips: " + ", ".join(sorted(actions-covered)))
             adapter={"rigby":rigby_author,"native_rig":render_rig,"blender":blender_author,"spine":spine_export}[method]
             if method=="blender" and specification.get("source"):
                 adapter=blender_export

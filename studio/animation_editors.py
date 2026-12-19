@@ -195,7 +195,41 @@ def rigby_review_settings(spec, inspection, exported):
                 and vec(target, 2) and number(start) and number(end) and 0 <= start <= end <= durations[clip]
                 and number(tolerance) and tolerance > 0,
                 "Rigby2D contacts need an exported clip and bone, a fixed target, a valid time range, and a positive tolerance.")
-    return {"transitions": transitions, "contacts": contacts}
+    result = {"transitions": transitions, "contacts": contacts}
+    if "motion" in review:
+        cases = review["motion"]
+        require(isinstance(cases, list) and 1 <= len(cases) <= 100, "Provide 1–100 motion review cases.")
+        ids = set()
+        for item in cases:
+            require(isinstance(item, dict), "Each motion case must be an object.")
+            name, clip, anchor, metric, start, end, limit = (
+                item.get(key) for key in ("id", "clip", "anchor", "metric", "start", "end", "limit"))
+            require(isinstance(name, str) and name.strip() and name not in ids
+                    and isinstance(clip, str) and clip in durations and isinstance(anchor, str) and anchor in bones
+                    and metric in ("minimum_travel", "maximum_speed", "loop_gap", "maximum_separation", "minimum_separation")
+                    and number(start) and number(end) and 0 <= start < end <= durations[clip]
+                    and number(limit) and limit >= 0,
+                    "Motion cases need unique IDs, valid exported clip/bone and time interval, metric, and nonnegative limit.")
+            if metric.endswith("separation"):
+                target = item.get("other")
+                require(isinstance(target, str) and target in bones and target != anchor,
+                        "A separation case requires a distinct second bone.")
+            ids.add(name)
+        result["motion"] = cases
+    if "pose_targets" in review:
+        targets = review["pose_targets"]
+        require(isinstance(targets, list) and 1 <= len(targets) <= 30, "Provide 1–30 independent pose targets.")
+        ids = set()
+        for item in targets:
+            require(isinstance(item, dict), "Every pose target must be an object.")
+            name, clip, time, image = (item.get(key) for key in ("id", "clip", "time", "image"))
+            require(isinstance(name, str) and name.strip() and name not in ids
+                    and isinstance(clip, str) and clip in durations and number(time) and 0 <= time <= durations[clip]
+                    and isinstance(image, str) and image.strip(),
+                    "Pose targets need unique IDs, an exported clip, time and transparent reference image.")
+            ids.add(name)
+        result["pose_targets"] = targets
+    return result
 
 
 def export_rigby(root,spec,scratch,log):
@@ -251,6 +285,22 @@ def rigby_author(root,spec,scratch,log):
         shutil.copyfile(tool/filename,vendor/filename)
     for filename in ("index.html","runtime.mjs","mesh-review.mjs"):
         shutil.copyfile(ROOT/"adapters/rigby"/filename,site/filename)
+    from PIL import Image
+    targets = review.get("pose_targets", [])
+    if targets:
+        target_directory = site / "pose-targets"
+        target_directory.mkdir()
+        staged = []
+        for index, target in enumerate(targets):
+            source = local_file(root, target["image"], {".png", ".webp"})
+            with Image.open(source) as reference:
+                require("A" in reference.getbands() and reference.getchannel("A").getextrema() == (0, 255),
+                        "Pose target must include an opaque character and transparent background.")
+                require(reference.width <= 4096 and reference.height <= 4096, "Pose target is too large.")
+                destination = target_directory / f"{index}.png"
+                reference.convert("RGBA").save(destination)
+            staged.append({**target, "image": destination.relative_to(site).as_posix()})
+        review = {**review, "pose_targets": staged}
     review_path = record(site, "review.json", review)
     outputs=[("rigby_source","Editable character.rigby","asset",project)]
     with staging_server(site) as url:
@@ -265,6 +315,8 @@ def rigby_author(root,spec,scratch,log):
         seconds=max(3,min(12,math.ceil(sum(a.get("duration",1) for a in inspection.get("animations",[])))))
         chrome_report(url,"character",scratch,log,seconds)
     review_path.unlink()
+    if targets:
+        shutil.rmtree(target_directory)
     movie=movie_frames(scratch,"character",log)
     sheet=motion_sheet(scratch,"character",movie,log,seconds)
     outputs.extend([("rigby_motion","Rigby2D live animation.mp4","video",movie),("rigby_contact_sheet","Rigby2D motion review.jpg","image",sheet)])

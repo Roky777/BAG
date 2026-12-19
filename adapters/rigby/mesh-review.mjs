@@ -104,3 +104,95 @@ export function reviewContacts(character, contacts) {
     return { clip, anchor, target, tolerance, seconds, observed, error, passed: error <= tolerance };
   });
 }
+
+// Measure actual exported anchor motion at 60 Hz. Thresholds come from the action brief.
+export function reviewMotion(character, cases = []) {
+  return cases.map(test => {
+    const {clip, anchor, other, metric, start, end, limit} = test;
+    const steps = Math.max(1, Math.ceil((end - start) * 60));
+    const dt = (end - start) / steps;
+    const minimum = metric === "minimum_travel" || metric === "minimum_separation";
+    let actual = metric === "minimum_separation" ? Infinity : 0;
+    let first, previous, seconds = start;
+    for (let index = 0; index <= steps; index++) {
+      const time = start + index * dt;
+      character.sample(clip, time);
+      const point = character.anchor(anchor);
+      const target = other ? character.anchor(other) : null;
+      if (!point?.every(Number.isFinite) || (other && !target?.every(Number.isFinite))) {
+        return {...test, passed:false, actual:null, seconds:time};
+      }
+      first ??= point;
+      let value;
+      if (metric === "maximum_speed") {
+        value = previous ? Math.hypot(point[0]-previous[0], point[1]-previous[1])/dt : 0;
+      } else if (metric.endsWith("separation")) {
+        value = Math.hypot(point[0]-target[0], point[1]-target[1]);
+      } else {
+        value = Math.hypot(point[0]-first[0], point[1]-first[1]);
+      }
+      if (metric === "loop_gap" ? index === steps : metric === "minimum_separation" ? value < actual : value > actual) {
+        actual = value;
+        seconds = time;
+      }
+      previous = point;
+    }
+    return {...test, actual, seconds, passed:minimum ? actual >= limit : actual <= limit};
+  });
+}
+
+function normalizedPixels(source) {
+  const canvas = document.createElement("canvas");
+  canvas.width = source.width;
+  canvas.height = source.height;
+  const context = canvas.getContext("2d", {willReadFrequently:true});
+  context.drawImage(source, 0, 0);
+  const bytes = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  let left = canvas.width, right = -1, top = canvas.height, bottom = -1;
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      if (bytes[(y * canvas.width + x) * 4 + 3] < 128) continue;
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+    }
+  }
+  if (right < left) throw Error("Pose image has no opaque character pixels.");
+  const width = right-left+1, height = bottom-top+1;
+  const size = 256, scale = (size-16)/Math.max(width,height);
+  const output = document.createElement("canvas");
+  output.width = output.height = size;
+  const painter = output.getContext("2d", {willReadFrequently:true});
+  painter.drawImage(canvas,left,top,width,height,(size-width*scale)/2,(size-height*scale)/2,width*scale,height*scale);
+  return {canvas:output, bytes:painter.getImageData(0,0,size,size).data};
+}
+
+export async function reviewPoseTargets(character, targets = []) {
+  const results = [];
+  for (const target of targets) {
+    const image = new Image();
+    image.src = target.image;
+    await image.decode();
+    character.sample(target.clip,target.time);
+    const points = character.pose.quads(character.skeleton).flatMap(quad=>quad.positions);
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const left=Math.min(...xs),right=Math.max(...xs),bottom=Math.min(...ys),top=Math.max(...ys);
+    const camera={x:(left+right)/2,y:(bottom+top)/2,
+      zoom:Math.min((character.canvas.width-20)/Math.max(1,right-left),(character.canvas.height-20)/Math.max(1,top-bottom))};
+    character.draw(camera,[0,0,0,0]);
+    const actual=normalizedPixels(character.canvas), expected=normalizedPixels(image);
+    let union=0, shared=0, error=0;
+    for (let i=0;i<actual.bytes.length;i+=4) {
+      const a=actual.bytes[i+3]>=128,b=expected.bytes[i+3]>=128;
+      if (!a&&!b) continue;
+      union++;
+      if (a&&b) shared++;
+      for (let channel=0;channel<3;channel++) {
+        error+=Math.abs((a?actual.bytes[i+channel]:48)-(b?expected.bytes[i+channel]:48));
+      }
+    }
+    const overlap=shared/union, paintError=error/(union*3*255);
+    results.push({...target,seconds:target.time,overlap,paintError,passed:overlap>=.80&&paintError<=.16,
+      actualImage:actual.canvas.toDataURL(), referenceImage:expected.canvas.toDataURL()});
+  }
+  return results;
+}

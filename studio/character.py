@@ -8,6 +8,26 @@ from .tools import record
 from .runner import ROOT
 
 
+def professional_actions(spec):
+    """Require an independently planned movement set before production rigging."""
+    actions = spec.get("actions")
+    require(isinstance(actions, list) and 1 <= len(actions) <= 30,
+            "Plan the hero's important actions before rigging.")
+    names = set()
+    for action in actions:
+        require(isinstance(action, dict) and ident(action.get("clip")) and action["clip"] not in names
+                and isinstance(action.get("intent"), str) and action["intent"].strip(),
+                "Each planned action needs a unique clip name and acting intent.")
+        phases = action.get("phases")
+        require(isinstance(phases, list) and len(phases) >= 2
+                and all(isinstance(phase, dict) and isinstance(phase.get("pose"), str)
+                        and phase["pose"].strip() and number(phase.get("time")) and phase["time"] >= 0 for phase in phases)
+                and all(a["time"] < b["time"] for a,b in zip(phases, phases[1:])),
+                "Plan at least two distinct, ordered timing beats for each important action.")
+        names.add(action["clip"])
+    return names
+
+
 def character_review(root, spec, scratch, log):
     from PIL import Image
     from .web import staging_server, chrome_report
@@ -63,7 +83,14 @@ def character_review(root, spec, scratch, log):
                ("character_scale","Gameplay scale review.png","image",scratch/"poses.png"),
                ("character_report","Character review.json","report",report),
                ("character_source","Character development.zip","asset",package)]
+    if spec.get("registration") is not None:
+        from .art_registration import registration_review
+        extra, detail = registration_review(root, spec["registration"], scratch)
+        outputs.extend(extra)
+        findings.extend(detail["checks"])
+        summary["registration"] = detail
+        record(scratch,"character-review.json",summary)
     if any(not finding["passed"] for finding in findings):
         from .runner import StageError
-        raise StageError("One or more poses touch the crop boundary. Inspect the source before production.",outputs,summary)
+        raise StageError("Character review failed. Inspect pose boundaries and master registration evidence before production.",outputs,summary)
     return outputs,summary

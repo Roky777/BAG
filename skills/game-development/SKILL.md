@@ -18,3 +18,5 @@ Use the [production tool instructions](../../workflows/PRODUCTION-TOOLS.md) for 
 See the [toolkit README](../../README.md) for launch and agent connection instructions.
 
 For cutscenes, use the [OpenToonz and Synfig cinematic workflow](../../workflows/CINEMATICS.md) and review the editable source and packaged video.
+
+For all new character productions, follow the [professional animation workflow](../../workflows/PROFESSIONAL-ANIMATION.md). Run registered master checks, author and test meaningful motion cases, inspect the playable and correct defects before user review.
