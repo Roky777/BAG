@@ -77,7 +77,7 @@ class Preview(HttpHandler):
         if artifact["kind"] != "web_build" or member.is_absolute() or ".." in member.parts:
             raise StudioError("Preview not found.")
         suffix = member.suffix.lower()
-        if suffix not in {".html", ".js", ".mjs", ".wasm", ".pck", ".png", ".webp", ".jpg", ".jpeg", ".svg", ".avif", ".ico", ".css", ".json", ".wav", ".mp3", ".ogg", ".woff", ".woff2", ".ttf", ".webmanifest", ".mp4", ".webm", ".atlas", ".ktx2", ".bin", ".dat"}:
+        if suffix not in {".html", ".js", ".mjs", ".wasm", ".pck", ".png", ".webp", ".jpg", ".jpeg", ".svg", ".avif", ".ico", ".css", ".json", ".wav", ".mp3", ".ogg", ".woff", ".woff2", ".ttf", ".webmanifest", ".mp4", ".webm", ".atlas", ".ktx2", ".bin", ".dat", ".skel", ".gz"}:
             raise StudioError("Preview file not found.")
         with zipfile.ZipFile(path) as archive:
             try:

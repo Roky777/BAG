@@ -29,6 +29,22 @@ class WorkflowTests(unittest.TestCase):
     def run_task(self, task="brief", **kwargs):
         return self.studio.run_task("clockwork-garden", task, **kwargs)
 
+    def test_web_package_includes_spine_runtime_binary_files(self):
+        from studio.web import package_game
+        game = self.home / "game"
+        scratch = self.home / "package"
+        game.mkdir()
+        scratch.mkdir()
+        (game / "index.html").write_text("<html></html>")
+        (game / "hero.skel").write_bytes(b"skeleton")
+        (game / "hero.skel.gz").write_bytes(b"compressed skeleton")
+        (game / "LICENSE-SPINE.txt").write_text("runtime license")
+        _, bundle, _ = package_game(game, scratch)
+        with zipfile.ZipFile(bundle) as archive:
+            self.assertEqual(archive.read("hero.skel"), b"skeleton")
+            self.assertIn("hero.skel.gz", archive.namelist())
+            self.assertIn("LICENSE-SPINE.txt", archive.namelist())
+
     def test_requires_inputs_and_persists_reviews_across_restart(self):
         self.assertEqual(self.studio.snapshot("clockwork-garden")["project"]["workflow"], "web-production")
         with self.assertRaisesRegex(StudioError, "Provide these inputs"):
