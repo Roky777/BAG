@@ -286,6 +286,7 @@ async function loadWorkbench(reload = true) {
     frame.title = "Working game";
     frame.sandbox = "allow-scripts allow-same-origin allow-pointer-lock";
     frame.allowFullscreen = true;
+    frame.allow = "microphone 'src'; on-device-speech-recognition 'src'";
     frame.src = open.href = workingGame(id);
     stage.replaceChildren(frame);
   } else if (!result.playable) {
